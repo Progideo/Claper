@@ -4168,3 +4168,18 @@ msgid_plural "%{count} votes"
 msgstr[0] "%{count} vote"
 msgstr[1] "%{count} votes"
 msgstr[2] "%{count} votes"
+
+#: lib/claper_web/live/event_live/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "The next question will appear here."
+msgstr "La prochaine question s'affichera ici."
+
+#: lib/claper_web/live/event_live/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Keep this page open, there is nothing to do for now."
+msgstr "Gardez cette page ouverte, il n'y a rien à faire pour l'instant."
+
+#: lib/claper_web/live/event_live/show.html.heex
+#, elixir-autogen, elixir-format
+msgid "Send a message"
+msgstr "Envoyer un message"

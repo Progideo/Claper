@@ -53,6 +53,14 @@ the last page, where there is neither a slide nor an active interaction:
 attendees see the event page without a question until the first activity is
 displayed. Coming back to the QR screen parks the session again.
 
+While the session is parked, attendees see a waiting screen instead of the
+chat: the NeoPro Academy logo, the name of the event and a short message. The
+same screen shows whenever an event has neither a slide nor an activity on
+screen. When messages are enabled for the event ("Enable messages" in the
+manager), the screen offers a button that opens the chat until the next
+activity. Messages are enabled by default in Claper: disable them on the
+template event, and its copies inherit the setting.
+
 An activity frame accepts the same option
 (`presenter?iframe=1&goto=3&idle=1`). The session is then parked three seconds
 after the frame leaves the screen, unless another frame was displayed in the
