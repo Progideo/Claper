@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Pull-based deployment of the NeoPro Claper image.
+# Updates the NeoPro Claper image on the production server.
 #
-# Run as root by claper-autodeploy.timer. It reads the latest GitHub release
-# of the fork and, when that release is newer than the image named in
-# compose.yaml, backs up the database, switches the image and checks that the
-# application answers. A failed switch puts the previous image back.
+# Run by hand, as root:  claper-update            (latest GitHub release)
+#                        claper-update 3.3.0-neopro.9
+# It reads the latest GitHub release of the fork and, when that release is
+# newer than the image named in compose.yaml, backs up the database, switches
+# the image and checks that the application answers. A failed switch puts the
+# previous image back. It ends with a summary of what is running.
 #
 # Nothing is sent to GitHub and no credential is needed: the repository and
 # the image are public. The compose project, its .env and its volumes are
@@ -15,15 +17,16 @@ DIR="${CLAPER_DIR:-/opt/claper-neopro-pilot}"
 REPO="${CLAPER_REPO:-Progideo/Claper}"
 IMAGE="${CLAPER_IMAGE:-ghcr.io/progideo/claper}"
 HEALTH_URL="${CLAPER_HEALTH_URL:-http://127.0.0.1:4000/}"
-STATE_DIR="${CLAPER_STATE_DIR:-/var/lib/claper-autodeploy}"
+LOCK_FILE="${CLAPER_LOCK_FILE:-/run/lock/claper-update.lock}"
 BACKUP_DIR="${CLAPER_BACKUP_DIR:-/root/claper-backups}"
 WAIT_SECONDS="${CLAPER_WAIT_SECONDS:-240}"
 KEEP_BACKUPS="${CLAPER_KEEP_BACKUPS:-5}"
 VERSION_RE='^[0-9]+\.[0-9]+\.[0-9]+-neopro\.[0-9]+$'
 COMPOSE_FILE="$DIR/compose.yaml"
 
-log() { printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"; }
-die() { log "ERROR: $*"; exit 1; }
+BACKUP_DONE="none"
+log() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+die() { log "ERROR: $*"; summary "FAILED: $*"; exit 1; }
 compose() { (cd "$DIR" && docker compose "$@"); }
 
 image_line_count() {
@@ -44,14 +47,30 @@ set_image() {
   sed -E -i "s#^([[:space:]]*image:[[:space:]]*[\"']?)${IMAGE}:[^\"'[:space:]]+#\1${IMAGE}:$1#" "$COMPOSE_FILE"
 }
 
+db_health() {
+  local db
+  db="$(compose ps -q db 2>/dev/null | head -n 1)"
+  docker inspect -f '{{.State.Health.Status}}' "$db" 2>/dev/null || echo unknown
+}
+
+http_code() {
+  curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$HEALTH_URL" || true
+}
+
+summary() {
+  echo
+  echo "===== Claper update: $1"
+  echo "Version in compose.yaml : $(current_version 2>/dev/null || echo unknown)"
+  echo "Database                : $(db_health)"
+  echo "HTTP ${HEALTH_URL} : $(http_code)"
+  echo "Backup                  : ${BACKUP_DONE}"
+}
+
 wait_healthy() {
-  local deadline=$((SECONDS + WAIT_SECONDS)) db health code
+  local deadline=$((SECONDS + WAIT_SECONDS))
   while [ "$SECONDS" -lt "$deadline" ]; do
-    db="$(compose ps -q db 2>/dev/null | head -n 1)"
-    health="$(docker inspect -f '{{.State.Health.Status}}' "$db" 2>/dev/null || true)"
-    if [ "$health" = "healthy" ]; then
-      code="$(curl -s -o /dev/null --max-time 10 -w '%{http_code}' "$HEALTH_URL" || true)"
-      case "$code" in 2??|3??) return 0 ;; esac
+    if [ "$(db_health)" = "healthy" ]; then
+      case "$(http_code)" in 2??|3??) return 0 ;; esac
     fi
     sleep "${CLAPER_POLL_SECONDS:-5}"
   done
@@ -65,17 +84,16 @@ backup() {
   compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$dest/db.dump"
   [ -s "$dest/db.dump" ] || die "database dump is empty, nothing changed"
   cp -p "$COMPOSE_FILE" "$dest/compose.yaml"
+  BACKUP_DONE="$dest"
   # Keep the most recent backups made by this script only.
   find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 -type d -name 'auto-*' | sort -r |
     tail -n +"$((KEEP_BACKUPS + 1))" | while read -r old; do rm -rf -- "$old"; done
 }
 
 main() {
-  mkdir -p "$STATE_DIR"
-  exec 9> "$STATE_DIR/lock"
-  flock -n 9 || exit 0
+  exec 9> "$LOCK_FILE"
+  flock -n 9 || { echo "Another claper-update is already running."; exit 1; }
 
-  if [ -e "$STATE_DIR/hold" ]; then exit 0; fi
   [ -f "$COMPOSE_FILE" ] || die "$COMPOSE_FILE not found"
   [ "$(image_line_count)" = "1" ] || die "expected exactly one '${IMAGE}' image line in compose.yaml"
 
@@ -83,16 +101,18 @@ main() {
   current="$(current_version)"
   latest="${1:-$(latest_version)}"
   [[ "$latest" =~ $VERSION_RE ]] || die "latest release has no usable version: '${latest}'"
-  [ "$latest" != "$current" ] || exit 0
-  if [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)" != "$latest" ]; then
-    exit 0 # never downgrade automatically
+  if [ "$latest" = "$current" ]; then
+    summary "nothing to do, ${current} is already the latest version"
+    return 0
   fi
-  if [ -f "$STATE_DIR/failed" ] && [ "$(cat "$STATE_DIR/failed")" = "$latest" ]; then
-    exit 0 # this version already failed here; wait for a newer one
+  if [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)" != "$latest" ]; then
+    die "${latest} is older than ${current}; this script never downgrades"
   fi
 
-  log "Deploying ${latest} (current: ${current})"
-  docker pull "${IMAGE}:${latest}" > /dev/null
+  log "Updating ${current} -> ${latest}"
+  log "Pulling the image"
+  docker pull "${IMAGE}:${latest}" > /dev/null || die "could not pull ${IMAGE}:${latest}, nothing changed"
+  log "Checking the current version and backing up the database"
   wait_healthy || die "the current version is not healthy, nothing changed"
   backup "auto-$(date -u +%Y%m%d-%H%M%S)-before-${latest}"
   cp -p "$COMPOSE_FILE" "$COMPOSE_FILE.previous"
@@ -100,20 +120,19 @@ main() {
   set_image "$latest"
   [ "$(current_version)" = "$latest" ] || { cp -p "$COMPOSE_FILE.previous" "$COMPOSE_FILE"; die "could not edit the image line"; }
 
+  log "Starting ${latest} and waiting for it to answer (up to ${WAIT_SECONDS}s)"
   if compose up -d app > /dev/null 2>&1 && wait_healthy; then
-    printf '%s\n' "$latest" > "$STATE_DIR/deployed"
-    log "OK: ${latest} is running"
+    summary "OK, ${latest} is running (previous: ${current})"
     return 0
   fi
 
   log "ERROR: ${latest} did not become healthy, going back to ${current}"
-  printf '%s\n' "$latest" > "$STATE_DIR/failed"
   cp -p "$COMPOSE_FILE.previous" "$COMPOSE_FILE"
   compose up -d app > /dev/null 2>&1 || true
   if wait_healthy; then
-    log "Rolled back to ${current}. If ${latest} migrated the database, the dump taken before the switch is in ${BACKUP_DIR}"
+    summary "FAILED, rolled back to ${current}. If ${latest} migrated the database, restore the backup below if needed"
   else
-    log "ERROR: ${current} is not healthy after the rollback, manual action needed"
+    summary "FAILED, and ${current} is not healthy after the rollback: manual action needed"
   fi
   exit 1
 }

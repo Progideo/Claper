@@ -236,5 +236,5 @@ jobs:
         {
           echo "### v$VERSION published"
           echo "Image: \`ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION\`"
-          echo "A server running deploy/neopro/claper-autodeploy picks this release up within about two minutes."
+          echo "To update the server, run \`sudo claper-update\` on it."
         } >> "$GITHUB_STEP_SUMMARY"

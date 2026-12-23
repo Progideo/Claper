@@ -208,29 +208,29 @@ for example `3.3.0-neopro.9`. The run tests that branch, publishes
 `v<version>` and its GitHub release on the tested commit. It refuses a version
 whose tag already exists. A pushed `v*` tag still publishes the same way.
 
-### Automatic deployment on the server
+### Updating the server
 
-`deploy/neopro/` holds a pull-based deployment for the production server. A
-systemd timer runs `claper-autodeploy.sh` every two minutes. The script reads
-the latest GitHub release of the fork and, when it is newer than the image
-named in `compose.yaml`, it pulls the image, dumps the database to
+`deploy/neopro/claper-update.sh` updates the production server. It is run by
+hand, as root, after a release is published. It reads the latest GitHub
+release of the fork and, when it is newer than the image named in
+`compose.yaml`, it pulls the image, dumps the database to
 `/root/claper-backups`, changes the image line of the `app` service, then waits
 for the database to be healthy and for the application to answer. If that does
-not happen within four minutes, it puts the previous image back and does not
-try that version again. It never downgrades and never touches `.env` or the
-volumes. GitHub holds no key to the server: the server only reads public data.
+not happen within four minutes, it puts the previous image back. It never
+downgrades and never touches `.env` or the volumes. It ends with a summary:
+version, database state, HTTP answer and backup folder. GitHub holds no key to
+the server: the server only reads public data.
 
-Install once, as root:
+Install once, as root, then run `claper-update` after each release
+(`claper-update 3.3.0-neopro.9` forces a given version):
 
 ```bash
-install -m 0755 deploy/neopro/claper-autodeploy.sh /usr/local/sbin/claper-autodeploy
-install -m 0644 deploy/neopro/claper-autodeploy.service deploy/neopro/claper-autodeploy.timer /etc/systemd/system/
-systemctl daemon-reload && systemctl enable --now claper-autodeploy.timer
+curl -fsSL -o /usr/local/sbin/claper-update \
+  https://raw.githubusercontent.com/Progideo/Claper/feature/neopro-attendee-activity-layout/deploy/neopro/claper-update.sh
+chmod 0755 /usr/local/sbin/claper-update
 ```
 
-Follow it with `journalctl -u claper-autodeploy`. To pause automatic
-deployments, create `/var/lib/claper-autodeploy/hold`; remove the file to
-resume. `deploy/neopro/test.sh` runs the script against stubbed commands.
+`deploy/neopro/test.sh` runs the script against stubbed commands.
 
 Use the existing Claper environment variables. The repository's GitHub Actions
 workflow builds the Dockerfile after the test job on version tags matching
