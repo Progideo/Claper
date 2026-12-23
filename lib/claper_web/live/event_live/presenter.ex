@@ -63,10 +63,7 @@ defmodule ClaperWeb.EventLive.Presenter do
         |> assign(:event, event)
         |> assign(:iframe, iframe)
         |> assign(:join_only, join_only)
-        |> assign(:join_idle, join_only and params["idle"] == "1")
-        |> assign(:leave_idle, iframe and not join_only and params["idle"] == "1")
-        |> assign(:focus_token, nil)
-        |> assign(:hide_title, iframe and params["title"] == "0")
+        |> assign_frame_options(params)
         |> assign_goto(params["goto"], event)
         |> assign(:state, event.presentation_file.presentation_state)
         |> assign(:posts, list_posts(socket, event.uuid))
@@ -100,6 +97,20 @@ defmodule ClaperWeb.EventLive.Presenter do
       {ngettext("%{count} reply", "%{count} replies", @count)}
     </p>
     """
+  end
+
+  # Options of an embedded frame: `idle=1` parks the session (on display for a
+  # join screen, after leaving the screen for an activity) and `title=0` leaves
+  # the question to the slide.
+  defp assign_frame_options(%{assigns: %{iframe: iframe, join_only: join_only}} = socket, params) do
+    idle = iframe and params["idle"] == "1"
+
+    assign(socket,
+      join_idle: idle and join_only,
+      leave_idle: idle and not join_only,
+      focus_token: nil,
+      hide_title: iframe and params["title"] == "0"
+    )
   end
 
   defp assign_goto(socket, value, event) do
