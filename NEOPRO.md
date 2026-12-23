@@ -208,6 +208,30 @@ for example `3.3.0-neopro.9`. The run tests that branch, publishes
 `v<version>` and its GitHub release on the tested commit. It refuses a version
 whose tag already exists. A pushed `v*` tag still publishes the same way.
 
+### Automatic deployment on the server
+
+`deploy/neopro/` holds a pull-based deployment for the production server. A
+systemd timer runs `claper-autodeploy.sh` every two minutes. The script reads
+the latest GitHub release of the fork and, when it is newer than the image
+named in `compose.yaml`, it pulls the image, dumps the database to
+`/root/claper-backups`, changes the image line of the `app` service, then waits
+for the database to be healthy and for the application to answer. If that does
+not happen within four minutes, it puts the previous image back and does not
+try that version again. It never downgrades and never touches `.env` or the
+volumes. GitHub holds no key to the server: the server only reads public data.
+
+Install once, as root:
+
+```bash
+install -m 0755 deploy/neopro/claper-autodeploy.sh /usr/local/sbin/claper-autodeploy
+install -m 0644 deploy/neopro/claper-autodeploy.service deploy/neopro/claper-autodeploy.timer /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now claper-autodeploy.timer
+```
+
+Follow it with `journalctl -u claper-autodeploy`. To pause automatic
+deployments, create `/var/lib/claper-autodeploy/hold`; remove the file to
+resume. `deploy/neopro/test.sh` runs the script against stubbed commands.
+
 Use the existing Claper environment variables. The repository's GitHub Actions
 workflow builds the Dockerfile after the test job on version tags matching
 `v*`, then publishes AMD64 and ARM64 images to

@@ -233,3 +233,8 @@ jobs:
           --target "$GITHUB_SHA" \
           --title "v$VERSION" \
           --notes "Image: ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
+        {
+          echo "### v$VERSION published"
+          echo "Image: \`ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION\`"
+          echo "A server running deploy/neopro/claper-autodeploy picks this release up within about two minutes."
+        } >> "$GITHUB_STEP_SUMMARY"
