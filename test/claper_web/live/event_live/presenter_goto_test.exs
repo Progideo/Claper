@@ -150,7 +150,8 @@ defmodule ClaperWeb.EventLive.PresenterGotoTest do
 
     render_hook(presenter, "goto", %{})
     assert has_element?(presenter, "#current-slide.invisible")
-    assert has_element?(presenter, "#poll.opacity-100 > div[style*='--poll-count: 2'] .poll-options")
+    assert has_element?(presenter, "#poll.opacity-100 .poll-options")
+    assert has_element?(presenter, "#poll > div[style*='--poll-count: 2']")
     assert has_element?(presenter, "#presenter[data-fit-frame]")
     refute has_element?(presenter, "#poll[data-hide-title]")
     assert has_element?(presenter, "#poll .poll-badge .poll-badge-count", "0 votes")
