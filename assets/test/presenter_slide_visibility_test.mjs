@@ -46,13 +46,13 @@ test("activates the initially visible frame and reactivates it once when shown a
   t.mock.timers.tick(150);
   frame.changeVisibility("visible");
   t.mock.timers.tick(149);
-  assert.deepEqual(frame.events, ["goto"]);
+  assert.deepEqual(frame.events, ["goto", "goto_hidden"]);
   t.mock.timers.tick(1);
   frame.reportIntersection(1);
 
   frame.changeVisibility("visible");
   t.mock.timers.tick(150);
-  assert.deepEqual(frame.events, ["goto", "goto_visible"]);
+  assert.deepEqual(frame.events, ["goto", "goto_hidden", "goto_visible"]);
   frame.watcher.destroy();
 });
 
@@ -96,7 +96,7 @@ test("a disconnected or removed frame cannot send a deferred activation", t => {
   frame.changeVisibility("visible");
   frame.watcher.destroy();
   t.mock.timers.tick(150);
-  assert.deepEqual(frame.events, ["goto_visible"]);
+  assert.deepEqual(frame.events, ["goto_visible", "goto_hidden"]);
 });
 
 test("a CSS-hidden iframe stays inactive even if its document reports visible", t => {
@@ -111,8 +111,23 @@ test("a CSS-hidden iframe stays inactive even if its document reports visible", 
   frame.changeVisibility("visible");
   t.mock.timers.tick(150);
   frame.reportIntersection(0);
-  assert.deepEqual(frame.events, ["goto"]);
+  assert.deepEqual(frame.events, ["goto", "goto_hidden"]);
   frame.reportIntersection(1);
-  assert.deepEqual(frame.events, ["goto", "goto_visible"]);
+  assert.deepEqual(frame.events, ["goto", "goto_hidden", "goto_visible"]);
+  frame.watcher.destroy();
+});
+
+test("reports leaving the screen once, and only for a frame that was displayed", t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const preloaded = mountFrame("hidden");
+  preloaded.changeVisibility("hidden");
+  assert.deepEqual(preloaded.events, []);
+  preloaded.watcher.destroy();
+
+  const frame = mountFrame("visible");
+  frame.reportIntersection(1);
+  frame.changeVisibility("hidden");
+  frame.changeVisibility("hidden");
+  assert.deepEqual(frame.events, ["goto", "goto_hidden"]);
   frame.watcher.destroy();
 });

@@ -8,6 +8,7 @@ defmodule ClaperWeb.EventLive.Presenter do
   alias Claper.Quizzes.Quiz
   alias Claper.WordClouds.WordCloud
   alias Claper.Presentations
+  alias Claper.Presentations.FrameFocus
   alias Claper.Interactions
   alias Claper.Transcriptions
 
@@ -62,8 +63,7 @@ defmodule ClaperWeb.EventLive.Presenter do
         |> assign(:event, event)
         |> assign(:iframe, iframe)
         |> assign(:join_only, join_only)
-        |> assign(:join_idle, join_only and params["idle"] == "1")
-        |> assign(:hide_title, iframe and params["title"] == "0")
+        |> assign_frame_options(params)
         |> assign_goto(params["goto"], event)
         |> assign(:state, event.presentation_file.presentation_state)
         |> assign(:posts, list_posts(socket, event.uuid))
@@ -97,6 +97,21 @@ defmodule ClaperWeb.EventLive.Presenter do
       {ngettext("%{count} reply", "%{count} replies", @count)}
     </p>
     """
+  end
+
+  # Options of an embedded frame: `idle=1` parks the session (on display for a
+  # join screen, after leaving the screen for an activity) and `title=0` leaves
+  # the question to the slide.
+  defp assign_frame_options(socket, params) do
+    %{iframe: iframe, join_only: join_only} = socket.assigns
+    idle = iframe and params["idle"] == "1"
+
+    assign(socket,
+      join_idle: idle and join_only,
+      leave_idle: idle and not join_only,
+      focus_token: nil,
+      hide_title: iframe and params["title"] == "0"
+    )
   end
 
   defp assign_goto(socket, value, event) do
@@ -185,14 +200,36 @@ defmodule ClaperWeb.EventLive.Presenter do
     {:noreply, apply_goto(socket, position)}
   end
 
-  def handle_event(event, _params, socket) when event in ["goto", "goto_visible"],
-    do: {:noreply, socket}
+  # A frame opened with `idle=1` parks the session shortly after it leaves the
+  # screen, unless another frame was displayed in the meantime.
+  def handle_event(
+        "goto_hidden",
+        _params,
+        %{assigns: %{leave_idle: true, focus_token: token, event: event, state: state}} = socket
+      )
+      when not is_nil(token) do
+    delay = Application.get_env(:claper, :frame_idle_delay, 3_000)
+
+    FrameFocus.release(event.id, token, delay, fn ->
+      Presentations.change_page(event, state, idle_position(event))
+    end)
+
+    {:noreply, socket}
+  end
+
+  def handle_event(event, _params, socket)
+      when event in ["goto", "goto_visible", "goto_hidden"],
+      do: {:noreply, socket}
 
   defp apply_goto(socket, position) do
     %{event: event, state: state} = socket.assigns
     socket = assign(socket, goto_used: true, initial_iframe_position: nil)
 
     if leader?(socket, event) do
+      token = make_ref()
+      FrameFocus.claim(event.id, token)
+      socket = assign(socket, :focus_token, token)
+
       case Presentations.change_page(event, state, position) do
         {:ok, %{position: current}} when current == state.position -> socket
         {:ok, updated} -> assign_position(socket, updated)

@@ -217,6 +217,66 @@ defmodule ClaperWeb.EventLive.PresenterGotoTest do
     assert position(presentation_file) == 3
   end
 
+  describe "a frame opened with idle=1" do
+    setup do
+      Application.put_env(:claper, :frame_idle_delay, 20)
+      on_exit(fn -> Application.delete_env(:claper, :frame_idle_delay) end)
+    end
+
+    test "parks attendees after it leaves the screen", context do
+      %{conn: conn, event: event, presentation_file: presentation_file} = context
+      {:ok, attendee, _html} = live(build_conn(), ~p"/e/#{event.code}")
+      {:ok, frame, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&goto=1&idle=1")
+
+      render_hook(frame, "goto_hidden", %{})
+      Process.sleep(120)
+      assert position(presentation_file) == 0
+
+      render_hook(frame, "goto", %{})
+      assert render(attendee) =~ "Second question"
+      render_hook(frame, "goto_hidden", %{})
+      Process.sleep(120)
+      assert position(presentation_file) == 2
+      refute render(attendee) =~ "Second question"
+
+      render_hook(frame, "goto_visible", %{})
+      assert position(presentation_file) == 1
+      assert render(attendee) =~ "Second question"
+    end
+
+    test "keeps the question when another frame shows the same position", context do
+      %{conn: conn, event: event, presentation_file: presentation_file} = context
+      {:ok, question, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&goto=1&idle=1")
+      {:ok, results, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&goto=1&idle=1")
+
+      render_hook(question, "goto", %{})
+      render_hook(question, "goto_hidden", %{})
+      render_hook(results, "goto", %{})
+      Process.sleep(120)
+      assert position(presentation_file) == 1
+
+      render_hook(question, "goto", %{})
+      render_hook(results, "goto", %{})
+      render_hook(question, "goto_hidden", %{})
+      Process.sleep(120)
+      assert position(presentation_file) == 1
+
+      render_hook(results, "goto_hidden", %{})
+      Process.sleep(120)
+      assert position(presentation_file) == 2
+    end
+
+    test "a frame without idle=1 leaves the session where it is", context do
+      %{conn: conn, event: event, presentation_file: presentation_file} = context
+      {:ok, frame, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&goto=1")
+
+      render_hook(frame, "goto", %{})
+      render_hook(frame, "goto_hidden", %{})
+      Process.sleep(120)
+      assert position(presentation_file) == 1
+    end
+  end
+
   test "does not change the page for a user outside the event", %{
     event: event,
     presentation_file: presentation_file

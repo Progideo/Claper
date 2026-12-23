@@ -53,6 +53,15 @@ the last page, where there is neither a slide nor an active interaction:
 attendees see the event page without a question until the first activity is
 displayed. Coming back to the QR screen parks the session again.
 
+An activity frame accepts the same option
+(`presenter?iframe=1&goto=3&idle=1`). The session is then parked three seconds
+after the frame leaves the screen, unless another frame was displayed in the
+meantime: going from one activity to the next, or from a question to the frame
+that shows its results, keeps the question on the attendees' screens. This
+relies on the host reporting that the frame is hidden. A host that reports
+nothing leaves the question in place, as without the option. A lost
+connection never parks the session.
+
 ### Frame sizes
 
 An embedded poll derives its sizes from the frame and from the number of
