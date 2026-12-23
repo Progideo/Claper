@@ -16,7 +16,7 @@ import "moment/locale/ja";
 import QRCodeStyling from "qr-code-styling";
 import { Presenter } from "./presenter";
 import { watchSlideVisibility } from "./presenter_slide_visibility.mjs";
-import { fitFrame, watchFrame } from "./frame_fit.mjs";
+import { watchFrame } from "./frame_fit.mjs";
 import { Manager } from "./manager";
 import { AudioCapture } from "./audio_capture";
 import DateTimeLocal from "./date_time_local.mjs";
@@ -1035,18 +1035,21 @@ Hooks.QRCode = {
       });
     }
 
-    if (this.el.dataset.fit === "viewport") fitFrame(this.el.parentElement);
+    this.frameFit?.refresh();
   },
   mounted() {
     window.addEventListener("resize", this.draw.bind(this));
     this.draw();
     if (this.el.dataset.fit === "viewport") {
-      document.fonts?.ready.then(() => fitFrame(this.el.parentElement));
-      document.addEventListener("visibilitychange", () => fitFrame(this.el.parentElement));
+      // The text beside the code is fitted to the frame and kept fitted.
+      const container = this.el.parentElement;
+      this.frameFit = watchFrame(container, () => container);
     }
   },
   updated() {},
-  destroyed() {},
+  destroyed() {
+    this.frameFit?.destroy();
+  },
 };
 
 Hooks.TicketTilt = {
