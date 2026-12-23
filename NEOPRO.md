@@ -45,6 +45,14 @@ The embedded QR screen uses the attendee URL and leaves the shared page and
 visibility settings alone. The `screen=join` option takes priority over `goto`
 when embedded.
 
+Add `idle=1` (`presenter?iframe=1&screen=join&idle=1`) to make the QR screen
+park the session each time it is displayed. Without it, attendees who scan the
+code see the question of the last position that was displayed, for example the
+one left by a rehearsal. With it, the session moves to a waiting position after
+the last page, where there is neither a slide nor an active interaction:
+attendees see the event page without a question until the first activity is
+displayed. Coming back to the QR screen parks the session again.
+
 ### Frame sizes
 
 An embedded poll derives its sizes from the frame and from the number of

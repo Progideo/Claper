@@ -62,6 +62,7 @@ defmodule ClaperWeb.EventLive.Presenter do
         |> assign(:event, event)
         |> assign(:iframe, iframe)
         |> assign(:join_only, join_only)
+        |> assign(:join_idle, join_only and params["idle"] == "1")
         |> assign(:hide_title, iframe and params["title"] == "0")
         |> assign_goto(params["goto"], event)
         |> assign(:state, event.presentation_file.presentation_state)
@@ -99,12 +100,19 @@ defmodule ClaperWeb.EventLive.Presenter do
   end
 
   defp assign_goto(socket, value, event) do
-    goto = if socket.assigns.join_only, do: nil, else: goto_position(value, event)
+    goto =
+      cond do
+        socket.assigns.join_idle -> idle_position(event)
+        socket.assigns.join_only -> nil
+        true -> goto_position(value, event)
+      end
+
     first_mount = get_connect_params(socket)["_mounts"] in [nil, 0]
+    targets_slide = socket.assigns.iframe and first_mount and not socket.assigns.join_only
 
     assign(socket,
       goto_position: goto,
-      initial_iframe_position: if(socket.assigns.iframe and first_mount, do: goto),
+      initial_iframe_position: if(targets_slide, do: goto),
       goto_used: false
     )
   end
@@ -146,6 +154,17 @@ defmodule ClaperWeb.EventLive.Presenter do
   end
 
   defp goto_position(_, _), do: nil
+
+  # A join screen opened with `idle=1` parks the session after the last page,
+  # on the first position that has no active interaction: attendees then see
+  # neither a slide nor a question until the first activity is displayed.
+  defp idle_position(event) do
+    first = event.presentation_file.length || 0
+
+    Enum.find(first..(first + 50), fn position ->
+      is_nil(Interactions.get_active_interaction(event, position))
+    end)
+  end
 
   @impl true
   def handle_event(

@@ -180,6 +180,43 @@ defmodule ClaperWeb.EventLive.PresenterGotoTest do
     refute has_element?(presenter, "#presenter[data-fit-frame]")
   end
 
+  test "a join screen opened with idle=1 parks attendees until the next activity", context do
+    %{conn: conn, event: event, presentation_file: presentation_file, state: state} = context
+    {:ok, _state} = Presentations.change_page(event, state, 1)
+    {:ok, attendee, html} = live(build_conn(), ~p"/e/#{event.code}")
+    assert html =~ "Second question"
+
+    {:ok, join, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&screen=join&idle=1")
+    assert has_element?(join, "#presenter[phx-hook=JoinScreen][data-goto-on-visible]")
+    assert has_element?(join, "#joinScreen.opacity-100 #qr[data-code=\"#{event.code}\"]")
+    assert position(presentation_file) == 1
+
+    render_hook(join, "goto", %{})
+    assert position(presentation_file) == 2
+    refute render(attendee) =~ "Second question"
+    assert has_element?(join, "#joinScreen.opacity-100 #qr")
+
+    {:ok, presenter, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&goto=1")
+    Phoenix.PubSub.subscribe(Claper.PubSub, "event:#{event.uuid}")
+    render_hook(presenter, "goto", %{})
+    assert position(presentation_file) == 1
+    assert_receive {:page_changed, 1}
+    assert render(attendee) =~ "Second question"
+
+    render_hook(join, "goto_visible", %{})
+    assert position(presentation_file) == 2
+    refute render(attendee) =~ "Second question"
+  end
+
+  test "the waiting position skips a position that holds an active interaction", context do
+    %{conn: conn, event: event, presentation_file: presentation_file} = context
+    poll_fixture(%{presentation_file_id: presentation_file.id, position: 2, title: "Extra"})
+
+    {:ok, join, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&screen=join&idle=1")
+    render_hook(join, "goto", %{})
+    assert position(presentation_file) == 3
+  end
+
   test "does not change the page for a user outside the event", %{
     event: event,
     presentation_file: presentation_file

@@ -449,6 +449,27 @@ Hooks.UpdateAttendees = {
     });
   },
 };
+// A join screen opened with `idle=1` parks the session on its waiting position
+// each time the screen is displayed.
+Hooks.JoinScreen = {
+  mounted() {
+    if (!this.el.hasAttribute("data-goto-on-visible")) return;
+    if (window.self !== window.top) {
+      this.slideVisibility = watchSlideVisibility(this.el, event => this.pushEvent(event, {}));
+    } else {
+      this.pushEvent("goto", {});
+    }
+  },
+  disconnected() {
+    this.slideVisibility?.disconnected();
+  },
+  reconnected() {
+    this.slideVisibility?.reconnected();
+  },
+  destroyed() {
+    this.slideVisibility?.destroy();
+  },
+};
 Hooks.Presenter = {
   mounted() {
     this.presenter = new Presenter(this);
