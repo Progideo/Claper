@@ -150,7 +150,10 @@ defmodule ClaperWeb.EventLive.PresenterGotoTest do
 
     render_hook(presenter, "goto", %{})
     assert has_element?(presenter, "#current-slide.invisible")
-    assert has_element?(presenter, "#poll.opacity-100 .poll-options[style*='--poll-count: 2']")
+    assert has_element?(presenter, "#poll.opacity-100 .poll-options")
+    assert has_element?(presenter, "#poll > div[style*='--poll-count: 2']")
+    assert has_element?(presenter, "#presenter[data-fit-frame]")
+    refute has_element?(presenter, "#poll[data-hide-title]")
     assert has_element?(presenter, "#poll .poll-badge .poll-badge-count", "0 votes")
 
     {:ok, _state} = Presentations.change_page(event, state, 0)
@@ -158,14 +161,23 @@ defmodule ClaperWeb.EventLive.PresenterGotoTest do
     refute has_element?(presenter, "#poll.opacity-100")
   end
 
+  test "an embedded frame can leave the question to the slide", %{conn: conn, event: event} do
+    {:ok, presenter, _html} = live(conn, ~p"/e/#{event.code}/presenter?iframe=1&goto=1&title=0")
+    render_hook(presenter, "goto", %{})
+
+    assert has_element?(presenter, "#poll[data-hide-title] p", "Second question")
+  end
+
   test "the regular presenter keeps its slide and poll markup", %{conn: conn, event: event} do
-    {:ok, presenter, _html} = live(conn, ~p"/e/#{event.code}/presenter?goto=1")
+    {:ok, presenter, _html} = live(conn, ~p"/e/#{event.code}/presenter?goto=1&title=0")
     render_hook(presenter, "goto", %{})
 
     assert has_element?(presenter, "#poll", "Second question")
     refute has_element?(presenter, "#poll .poll-badge")
     refute has_element?(presenter, "#poll .poll-options")
     refute has_element?(presenter, "#slides .invisible")
+    refute has_element?(presenter, "#poll[data-hide-title]")
+    refute has_element?(presenter, "#presenter[data-fit-frame]")
   end
 
   test "does not change the page for a user outside the event", %{

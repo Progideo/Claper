@@ -31,47 +31,56 @@
       transition: none;
     }
 
-    #presenter #poll > div, #presenter #word-cloud > div {
+    #presenter #word-cloud > div {
       width: 80%;
     }
 
-    /* The poll scales with the frame: PowerPoint frames range from a small
-       badge to most of the slide, and their CSS size depends on the display. */
+    /* Embedded frames range from a small badge to most of the slide, and the
+       host may enlarge text on its own. Sizes derive from the frame and are
+       multiplied by --frame-fit, which frame_fit.mjs lowers until the content
+       measured on screen fits. */
+    #presenter #poll, #presenter #joinScreen > div {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
     #presenter #poll {
-      padding: 3vh 0;
+      padding: 3vh 3vw;
+      overflow: hidden;
     }
 
     #presenter #poll > div {
-      width: 90%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    #presenter #poll p {
-      flex: none;
-      margin-bottom: 3vh;
-      font-size: clamp(10px, min(6vh, 3.3vw), 2rem);
-      line-height: 1.2;
-    }
-
-    #presenter #poll .poll-options {
-      --poll-row: min(14vh, calc(70vh / var(--poll-count, 4)));
-      min-height: 0;
-      gap: calc(var(--poll-row) * 0.2);
-      font-size: clamp(9px, min(calc(var(--poll-row) * 0.4), 2.6vw), 1.5rem);
+      --poll-size: min(calc(88vh / (2.3 + 2.5 * var(--poll-count, 4))), 6.5vh, 3vw);
+      width: 100%;
+      height: auto;
+      font-size: calc(var(--poll-size) * var(--frame-fit, 1));
       line-height: 1.15;
     }
 
-    #presenter #poll .poll-options > * {
-      flex: 0 1 calc(var(--poll-row) * 0.8);
-      min-height: 1.3em;
-      margin-block: 0;
-      padding: 0 2.2vw;
+    #presenter #poll p {
+      margin-bottom: 0.8em;
+      font-size: 1.25em;
+      line-height: 1.2;
     }
 
-    #presenter #poll .poll-options > *, #presenter #poll .poll-options > * > .rounded-3xl {
-      border-radius: min(14px, calc(var(--poll-row) * 0.3));
+    #presenter #poll[data-hide-title] p {
+      display: none;
+    }
+
+    #presenter #poll .poll-options {
+      gap: 0.45em;
+    }
+
+    #presenter #poll .poll-options > * {
+      margin-block: 0;
+      padding: 0.45em 0.9em;
+      border-radius: 0.6em;
+      background-color: #1C3A63;
+    }
+
+    #presenter #poll .poll-options > * > .rounded-3xl {
+      border-radius: inherit;
+      background-color: #FDC500;
     }
 
     #presenter #poll .poll-options span {
@@ -79,19 +88,17 @@
       line-height: inherit;
     }
 
-    #presenter #poll .rounded-3xl {
-      background-color: #1C3A63;
-    }
-
-    #presenter #poll .rounded-3xl > .rounded-3xl {
-      background-color: #FDC500;
+    #presenter #poll .poll-options > * > span {
+      flex: none;
+      margin-left: 0.6em;
+      white-space: nowrap;
     }
 
     #presenter #poll .z-10 {
       color: #fff;
       background-color: #0B2545;
-      border-radius: 6px;
-      padding: 0 0.35rem;
+      border-radius: 0.3em;
+      padding: 0 0.35em;
       overflow-wrap: anywhere;
     }
 
@@ -106,26 +113,30 @@
         display: none;
       }
 
+      #presenter #poll > div {
+        --poll-size: min(22vh, 9.5vw);
+      }
+
       #presenter #poll .poll-badge {
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 4vh;
+        gap: 0.25em;
         text-align: center;
         font-weight: 800;
         line-height: 1.1;
+        white-space: nowrap;
       }
 
       #presenter #poll .poll-badge-label {
         color: #FDC500;
-        font-size: min(24vh, 11vw);
         text-transform: uppercase;
         letter-spacing: 0.04em;
       }
 
       #presenter #poll .poll-badge-count {
         color: #fff;
-        font-size: min(17vh, 8vw);
+        font-size: 0.7em;
         font-weight: 600;
       }
     }
@@ -139,39 +150,52 @@
       display: none;
     }
 
+    /* The code on the left, the instructions and the session code beside it. */
     #presenter #joinScreen > div {
-      gap: clamp(0.35rem, 2.2vh, 1.1rem);
-      padding: 0.5rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
+      align-items: center;
+      justify-content: stretch;
+      column-gap: 5vw;
+      row-gap: 0.7em;
+      padding: 5vh 5vw;
       background-color: #0B2545;
       color: #fff;
       font-family: Manrope, Arial, sans-serif;
+      font-size: calc(min(6.4vh, 3.3vw) * var(--frame-fit, 1));
+      text-align: left;
     }
 
     #presenter #joinScreen span {
-      font-size: clamp(0.75rem, 3.4vh, 1.5rem);
+      grid-column: 2;
+      min-width: 0;
+      margin-bottom: 0;
+      font-size: 1em;
       font-weight: 600;
       line-height: 1.25;
-      margin-bottom: 0;
+    }
+
+    #presenter #joinScreen span:nth-of-type(2) {
+      font-size: 0.78em;
+      font-weight: 500;
     }
 
     #presenter #joinScreen span:last-child {
-      font-size: clamp(1.1rem, 6.5vh, 3rem);
+      font-size: 2.1em;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: #FDC500;
     }
 
     #presenter #qr {
+      grid-column: 1;
+      grid-row: 1 / span 3;
       box-sizing: content-box;
-      margin-bottom: 0;
-      padding: clamp(0.4rem, 2vh, 1rem);
+      margin: 0;
+      padding: clamp(0.3rem, 2vh, 1rem);
       border-radius: 14px;
       background-color: #fff;
-    }
-
-    #presenter #joinScreen canvas {
-      max-height: 50vh;
-      max-width: 50vh;
     }
   </style>
 <% end %>
@@ -184,6 +208,7 @@
   data-hash={@event.presentation_file.hash}
   data-goto-position={@goto_position}
   data-goto-on-visible={if @iframe and is_integer(@goto_position), do: "true"}
+  data-fit-frame={if @iframe, do: "true"}
   data-current-page={@state.position}
   data-embed-active={if @current_embed, do: "true", else: "false"}
 >
@@ -219,9 +244,13 @@
   <%= if @current_poll do %>
     <div
       id="poll"
+      data-hide-title={if @hide_title, do: "true"}
       class={"#{if interaction_visible?(assigns), do: "opacity-100", else: "opacity-0 pointer-events-none"} h-full w-full flex flex-col justify-center bg-black/90 absolute z-30 left-1/2 top-1/2 transform -translate-y-1/2 -translate-x-1/2 p-10 transition-opacity"}
     >
-      <div class="w-full md:w-1/2 mx-auto h-full">
+      <div
+        class="w-full md:w-1/2 mx-auto h-full"
+        style={if @iframe, do: "--poll-count: #{max(length(@current_poll.poll_opts), 1)}"}
+      >
         <% votes = Enum.sum(Enum.map(@current_poll.poll_opts, & &1.vote_count)) %>
         <div :if={@iframe} class="poll-badge">
           <span class="poll-badge-label">{gettext("Vote open")}</span>
@@ -233,10 +262,7 @@
           {@current_poll.title}
         </p>
 
-        <div
-          class={"#{if @iframe, do: "poll-options", else: "space-y-8"} flex flex-col"}
-          style={if @iframe, do: "--poll-count: #{max(length(@current_poll.poll_opts), 1)}"}
-        >
+        <div class={"#{if @iframe, do: "poll-options", else: "space-y-8"} flex flex-col"}>
           <%= if (length @current_poll.poll_opts) > 0 do %>
             <%= for opt <- @current_poll.poll_opts do %>
               <div class={"#{if @iframe, do: "py-1", else: "py-4"} bg-gray-500 px-6 rounded-3xl flex justify-between items-center relative text-white"}>

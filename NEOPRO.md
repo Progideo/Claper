@@ -47,19 +47,27 @@ when embedded.
 
 ### Frame sizes
 
-An embedded poll scales with its frame, whatever the size of the frame and the
-display scaling of the host. The title and the answers always fit, with their
-percentages. A frame at least twice as wide as it is high is treated as a
-"vote open" badge beside a question that the slide already shows: it displays
-the vote status and the number of votes, without the question or the answers.
-Use a 16:9 frame to show the answers and their results.
+An embedded poll derives its sizes from the frame and from the number of
+answers. PowerPoint can also enlarge text on its own in Slideshow mode, so the
+page measures what was laid out and lowers a scale factor (`--frame-fit`) until
+the title, the answers and their percentages fit. It measures again when
+LiveView updates the poll, when the frame is resized or shown again, and once
+the fonts have loaded. Long answers wrap inside their row.
+
+A frame at least twice as wide as it is high is treated as a "vote open" badge
+beside a question that the slide already shows: it displays the vote status and
+the number of votes, without the question or the answers. Use a 16:9 frame to
+show the answers and their results. Add `&title=0` to a frame URL to leave the
+question to the slide and give the answers the whole frame, for example
+`presenter?iframe=1&goto=3&title=0`.
 
 A frame with a `goto` shows the interaction of its position only. The slide
 image stays hidden until the frame has applied its position and whenever an
 interaction covers it, so the imported page does not flash before the poll.
 
-The embedded QR screen sizes the code from the smaller side of the frame and
-uses the NeoPro colours.
+The embedded QR screen puts the code on the left, sized from the frame, with
+the instructions and the session code beside it. The text is fitted the same
+way.
 
 ### Returning to a PowerPoint activity
 
@@ -192,6 +200,37 @@ recorded signals with the noted slide transitions before choosing a signal.
 ```sh
 docker build -t claper-neopro:local .
 ```
+
+To publish a release from GitHub, open **Actions → Elixir CI → Run workflow**,
+choose the branch to release and enter the version without its leading `v`,
+for example `3.3.0-neopro.9`. The run tests that branch, publishes
+`ghcr.io/progideo/claper:<version>` for AMD64 and ARM64, then creates the tag
+`v<version>` and its GitHub release on the tested commit. It refuses a version
+whose tag already exists. A pushed `v*` tag still publishes the same way.
+
+### Updating the server
+
+`deploy/neopro/claper-update.sh` updates the production server. It is run by
+hand, as root, after a release is published. It reads the latest GitHub
+release of the fork and, when it is newer than the image named in
+`compose.yaml`, it pulls the image, dumps the database to
+`/root/claper-backups`, changes the image line of the `app` service, then waits
+for the database to be healthy and for the application to answer. If that does
+not happen within four minutes, it puts the previous image back. It never
+downgrades and never touches `.env` or the volumes. It ends with a summary:
+version, database state, HTTP answer and backup folder. GitHub holds no key to
+the server: the server only reads public data.
+
+Install once, as root, then run `claper-update` after each release
+(`claper-update 3.3.0-neopro.9` forces a given version):
+
+```bash
+curl -fsSL -o /usr/local/sbin/claper-update \
+  https://raw.githubusercontent.com/Progideo/Claper/feature/neopro-attendee-activity-layout/deploy/neopro/claper-update.sh
+chmod 0755 /usr/local/sbin/claper-update
+```
+
+`deploy/neopro/test.sh` runs the script against stubbed commands.
 
 Use the existing Claper environment variables. The repository's GitHub Actions
 workflow builds the Dockerfile after the test job on version tags matching

@@ -6,6 +6,15 @@ on:
     tags: ['v*']
   pull_request:
     branches: [ "main", "dev", "feature/**" ]
+  # Manual NeoPro release: tests the selected branch, publishes its image and
+  # creates the matching tag and GitHub release. The button only appears while
+  # the default branch also declares this trigger.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, without the leading v (for example 3.3.0-neopro.9)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -39,6 +48,19 @@ jobs:
     - uses: actions/checkout@v4
       with:
         fetch-depth: 0
+    - name: Check the requested version
+      if: github.event_name == 'workflow_dispatch'
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-neopro\.[0-9]+$ ]]; then
+          echo "::error::Version must look like 3.3.0-neopro.9"
+          exit 1
+        fi
+        if git rev-parse --verify --quiet "refs/tags/v$VERSION" > /dev/null; then
+          echo "::error::Tag v$VERSION already exists"
+          exit 1
+        fi
     - name: Set up Elixir
       uses: erlef/setup-beam@v1
       with:
@@ -62,7 +84,9 @@ jobs:
   docker:
     name: Build Docker image (${{ matrix.arch }})
     needs: build
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -173,6 +197,7 @@ jobs:
           type=semver,pattern={{version}}
           type=semver,pattern={{major}}.{{minor}}
           type=semver,pattern={{major}}
+          type=raw,value=${{ inputs.version }},enable=${{ github.event_name == 'workflow_dispatch' }}
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
     - name: Log in to registry
@@ -189,3 +214,27 @@ jobs:
           $(printf '${{ env.IMAGE }}@sha256:%s ' *)
     - name: Inspect image
       run: docker buildx imagetools inspect ${{ env.IMAGE }}:${{ steps.meta.outputs.version }}
+
+  release:
+    name: Create tag and GitHub release
+    needs: docker-merge
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Create the release
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERSION: ${{ inputs.version }}
+      run: |
+        gh release create "v$VERSION" \
+          --repo "$GITHUB_REPOSITORY" \
+          --target "$GITHUB_SHA" \
+          --title "v$VERSION" \
+          --notes "Image: ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION"
+        {
+          echo "### v$VERSION published"
+          echo "Image: \`ghcr.io/${GITHUB_REPOSITORY,,}:$VERSION\`"
+          echo "To update the server, run \`sudo claper-update\` on it."
+        } >> "$GITHUB_STEP_SUMMARY"
