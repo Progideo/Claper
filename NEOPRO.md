@@ -201,36 +201,112 @@ recorded signals with the noted slide transitions before choosing a signal.
 docker build -t claper-neopro:local .
 ```
 
-To publish a release from GitHub, open **Actions → Elixir CI → Run workflow**,
-choose the branch to release and enter the version without its leading `v`,
-for example `3.3.0-neopro.9`. The run tests that branch, publishes
-`ghcr.io/progideo/claper:<version>` for AMD64 and ARM64, then creates the tag
-`v<version>` and its GitHub release on the tested commit. It refuses a version
-whose tag already exists. A pushed `v*` tag still publishes the same way.
+### Release a version
 
-### Updating the server
+A release takes two actions: a manual run on GitHub, then one command on the
+server.
 
-`deploy/neopro/claper-update.sh` updates the production server. It is run by
-hand, as root, after a release is published. It reads the latest GitHub
-release of the fork and, when it is newer than the image named in
-`compose.yaml`, it pulls the image, dumps the database to
-`/root/claper-backups`, changes the image line of the `app` service, then waits
-for the database to be healthy and for the application to answer. If that does
-not happen within four minutes, it puts the previous image back. It never
-downgrades and never touches `.env` or the volumes. It ends with a summary:
-version, database state, HTTP answer and backup folder. GitHub holds no key to
-the server: the server only reads public data.
+**1. Publish from GitHub**
 
-Install once, as root, then run `claper-update` after each release
-(`claper-update 3.3.0-neopro.9` forces a given version):
+1. Open **Actions → Elixir CI** and click **Run workflow**.
+2. In **Use workflow from**, choose the production branch,
+   `feature/neopro-attendee-activity-layout`. On `dev` the run only executes
+   the tests: `dev` declares the trigger so that GitHub shows the button.
+3. Enter the version without its leading `v`, for example `3.3.0-neopro.9`,
+   and start the run. The last number increases by one at each release.
 
-```bash
-curl -fsSL -o /usr/local/sbin/claper-update \
-  https://raw.githubusercontent.com/Progideo/Claper/feature/neopro-attendee-activity-layout/deploy/neopro/claper-update.sh
-chmod 0755 /usr/local/sbin/claper-update
+The same run can be started from a terminal:
+
+```sh
+gh workflow run elixir.yml --ref feature/neopro-attendee-activity-layout -f version=3.3.0-neopro.9
 ```
 
-`deploy/neopro/test.sh` runs the script against stubbed commands.
+The run takes about ten minutes and chains four jobs:
+
+| Job | What it does |
+| --- | --- |
+| Build and test | Refuses a malformed version or an existing tag, then checks formatting, Credo and the test suite |
+| Build Docker image | Builds the AMD64 and ARM64 images |
+| Push Docker multi-arch manifest | Publishes `ghcr.io/progideo/claper:<version>` |
+| Create tag and GitHub release | Creates the tag `v<version>` and its release on the tested commit |
+
+Nothing is published when the tests fail. The tag and the release are created
+last, so a release always has its image. If a run fails after the image is
+published, fix the cause and start the run again with the same version: the
+tag does not exist yet. A pushed `v*` tag still builds and publishes the image
+in the same way, without creating a release.
+
+**2. Update the server**
+
+Once the run is green, on the production server:
+
+```sh
+sudo claper-update
+```
+
+`claper-update` is `deploy/neopro/claper-update.sh`. It reads the latest GitHub
+release of the fork and, when it is newer than the image named in
+`compose.yaml`, it:
+
+1. pulls the image;
+2. checks that the running version is healthy, then dumps the database and
+   copies `compose.yaml` to a new folder under `/root/claper-backups` (the five
+   most recent are kept);
+3. changes the image line of the `app` service and restarts that service;
+4. waits up to four minutes for the database to be healthy and for the
+   application to answer;
+5. puts the previous image back if that does not happen.
+
+It never downgrades and never touches `.env` or the volumes. GitHub holds no
+key to the server: the server only reads public data. The command ends with a
+summary to read before leaving the server:
+
+```text
+===== Claper update: OK, 3.3.0-neopro.9 is running (previous: 3.3.0-neopro.8)
+Version in compose.yaml : 3.3.0-neopro.9
+Database                : healthy
+HTTP http://127.0.0.1:4000/ : 200
+Backup                  : /root/claper-backups/auto-<date>-before-3.3.0-neopro.9
+```
+
+`nothing to do` means the server already runs the latest release. `FAILED,
+rolled back` means the previous version is serving again; the release needs a
+fix and a new version number. `claper-update 3.3.0-neopro.9` installs a given
+version instead of the latest one.
+
+**Go back to the previous version by hand**
+
+`claper-update` keeps the previous compose file next to the current one. To
+return to it after a successful update, in the compose project folder:
+
+```sh
+sudo cp -p compose.yaml.previous compose.yaml
+sudo docker compose up -d app
+```
+
+A release that changed the database schema may also need the dump taken before
+the switch. Restoring it replaces every change made since, so stop the
+application first and only do it deliberately:
+
+```sh
+sudo docker compose stop app
+sudo docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' \
+  < /root/claper-backups/<backup folder>/db.dump
+sudo docker compose up -d app
+```
+
+**Install `claper-update` on a server (once)**
+
+```sh
+sudo curl -fsSL -o /usr/local/sbin/claper-update \
+  https://raw.githubusercontent.com/Progideo/Claper/feature/neopro-attendee-activity-layout/deploy/neopro/claper-update.sh
+sudo chmod 0755 /usr/local/sbin/claper-update
+```
+
+Run the same two commands to pick up a newer version of the script. Its
+defaults (compose folder, image, health URL, backup folder) can be overridden
+with the `CLAPER_*` variables listed at the top of the script.
+`deploy/neopro/test.sh` runs it against stubbed commands.
 
 Use the existing Claper environment variables. The repository's GitHub Actions
 workflow builds the Dockerfile after the test job on version tags matching
