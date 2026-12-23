@@ -102,7 +102,8 @@ defmodule ClaperWeb.EventLive.Presenter do
   # Options of an embedded frame: `idle=1` parks the session (on display for a
   # join screen, after leaving the screen for an activity) and `title=0` leaves
   # the question to the slide.
-  defp assign_frame_options(%{assigns: %{iframe: iframe, join_only: join_only}} = socket, params) do
+  defp assign_frame_options(socket, params) do
+    %{iframe: iframe, join_only: join_only} = socket.assigns
     idle = iframe and params["idle"] == "1"
 
     assign(socket,
