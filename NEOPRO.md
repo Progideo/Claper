@@ -201,6 +201,13 @@ recorded signals with the noted slide transitions before choosing a signal.
 docker build -t claper-neopro:local .
 ```
 
+To publish a release from GitHub, open **Actions → Elixir CI → Run workflow**,
+choose the branch to release and enter the version without its leading `v`,
+for example `3.3.0-neopro.9`. The run tests that branch, publishes
+`ghcr.io/progideo/claper:<version>` for AMD64 and ARM64, then creates the tag
+`v<version>` and its GitHub release on the tested commit. It refuses a version
+whose tag already exists. A pushed `v*` tag still publishes the same way.
+
 Use the existing Claper environment variables. The repository's GitHub Actions
 workflow builds the Dockerfile after the test job on version tags matching
 `v*`, then publishes AMD64 and ARM64 images to
