@@ -114,6 +114,21 @@ defmodule ClaperWeb.EventLive.Presenter do
     )
   end
 
+  # The embedded join screen shows the address without its scheme, on a line
+  # of its own that never breaks.
+  defp join_instruction(host) do
+    address = host |> String.replace(~r{^https?://}, "") |> String.trim_trailing("/")
+    marker = "__JOIN_URL__"
+
+    gettext("Or go to %{url} and use the code:", url: marker)
+    |> Phoenix.HTML.html_escape()
+    |> Phoenix.HTML.safe_to_string()
+    |> String.replace(marker, ~s(<b class="join-url">#{escape(address)}</b>))
+    |> Phoenix.HTML.raw()
+  end
+
+  defp escape(text), do: text |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
+
   defp assign_goto(socket, value, event) do
     goto =
       cond do

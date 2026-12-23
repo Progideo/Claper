@@ -24,6 +24,7 @@ defmodule ClaperWeb.EventLive.PresenterNeoProTest do
       live(conn, ~p"/e/#{event.code}/presenter?iframe=1&screen=join&goto=1")
 
     assert has_element?(presenter, "#joinScreen.opacity-100 #qr[data-code=\"#{event.code}\"]")
+    assert presenter |> element("#joinScreen .join-url") |> render() =~ ~r{>[^/<]+</b>}
     refute has_element?(presenter, "#presenter[data-goto-position]")
     refute has_element?(presenter, "#presenter[data-goto-on-visible]")
     assert has_element?(presenter, "#presenter[data-join-only]")
