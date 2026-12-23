@@ -203,7 +203,13 @@
 <div
   id="presenter"
   data-join-only={if @join_only, do: "true"}
-  phx-hook={if !@join_only, do: "Presenter"}
+  phx-hook={
+    cond do
+      !@join_only -> "Presenter"
+      @join_idle -> "JoinScreen"
+      true -> nil
+    end
+  }
   data-max-page={@event.presentation_file.length || 0}
   data-hash={@event.presentation_file.hash}
   data-goto-position={@goto_position}

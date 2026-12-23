@@ -164,7 +164,7 @@ export class Manager {
   }
 
   nextPage() {
-    if (this.currentPage == this.maxPage - 1) return;
+    if (this.currentPage >= this.maxPage - 1) return;
 
     this.currentPage += 1;
     localStorage.setItem("slide-position", this.currentPage);
