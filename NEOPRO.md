@@ -45,6 +45,22 @@ The embedded QR screen uses the attendee URL and leaves the shared page and
 visibility settings alone. The `screen=join` option takes priority over `goto`
 when embedded.
 
+### Frame sizes
+
+An embedded poll scales with its frame, whatever the size of the frame and the
+display scaling of the host. The title and the answers always fit, with their
+percentages. A frame at least twice as wide as it is high is treated as a
+"vote open" badge beside a question that the slide already shows: it displays
+the vote status and the number of votes, without the question or the answers.
+Use a 16:9 frame to show the answers and their results.
+
+A frame with a `goto` shows the interaction of its position only. The slide
+image stays hidden until the frame has applied its position and whenever an
+interaction covers it, so the imported page does not flash before the poll.
+
+The embedded QR screen sizes the code from the smaller side of the frame and
+uses the NeoPro colours.
+
 ### Returning to a PowerPoint activity
 
 PowerPoint for Mac 16.112.4 kept the three diagnostic frames loaded between

@@ -28,18 +28,58 @@
       padding: 1rem 0;
       background-color: #0B2545;
       overflow-y: auto;
+      transition: none;
     }
 
     #presenter #poll > div, #presenter #word-cloud > div {
       width: 80%;
     }
 
+    /* The poll scales with the frame: PowerPoint frames range from a small
+       badge to most of the slide, and their CSS size depends on the display. */
+    #presenter #poll {
+      padding: 3vh 0;
+    }
+
+    #presenter #poll > div {
+      width: 90%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
     #presenter #poll p {
-      margin-bottom: 1.25rem;
+      flex: none;
+      margin-bottom: 3vh;
+      font-size: clamp(10px, min(6vh, 3.3vw), 2rem);
+      line-height: 1.2;
+    }
+
+    #presenter #poll .poll-options {
+      --poll-row: min(14vh, calc(70vh / var(--poll-count, 4)));
+      min-height: 0;
+      gap: calc(var(--poll-row) * 0.2);
+      font-size: clamp(9px, min(calc(var(--poll-row) * 0.4), 2.6vw), 1.5rem);
+      line-height: 1.15;
+    }
+
+    #presenter #poll .poll-options > * {
+      flex: 0 1 calc(var(--poll-row) * 0.8);
+      min-height: 1.3em;
+      margin-block: 0;
+      padding: 0 2.2vw;
+    }
+
+    #presenter #poll .poll-options > *, #presenter #poll .poll-options > * > .rounded-3xl {
+      border-radius: min(14px, calc(var(--poll-row) * 0.3));
+    }
+
+    #presenter #poll .poll-options span {
+      font-size: inherit;
+      line-height: inherit;
     }
 
     #presenter #poll .rounded-3xl {
-      border-radius: 14px;
       background-color: #1C3A63;
     }
 
@@ -55,6 +95,41 @@
       overflow-wrap: anywhere;
     }
 
+    #presenter #poll .poll-badge {
+      display: none;
+    }
+
+    /* A wide, short frame is the "vote open" badge next to a question that the
+       slide already shows: keep only the vote status and the number of votes. */
+    @media (min-aspect-ratio: 2/1) {
+      #presenter #poll p, #presenter #poll .poll-options {
+        display: none;
+      }
+
+      #presenter #poll .poll-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4vh;
+        text-align: center;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+
+      #presenter #poll .poll-badge-label {
+        color: #FDC500;
+        font-size: min(24vh, 11vw);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      #presenter #poll .poll-badge-count {
+        color: #fff;
+        font-size: min(17vh, 8vw);
+        font-weight: 600;
+      }
+    }
+
     #presenter[data-join-only] {
       position: relative;
       min-height: 100vh;
@@ -65,24 +140,38 @@
     }
 
     #presenter #joinScreen > div {
-      gap: clamp(0.35rem, 2vh, 1rem);
+      gap: clamp(0.35rem, 2.2vh, 1.1rem);
       padding: 0.5rem;
-      background-color: #EAF0F7;
-      color: #0B2545;
+      background-color: #0B2545;
+      color: #fff;
+      font-family: Manrope, Arial, sans-serif;
     }
 
     #presenter #joinScreen span {
-      font-size: clamp(1rem, 5vh, 1.65rem);
+      font-size: clamp(0.75rem, 3.4vh, 1.5rem);
+      font-weight: 600;
+      line-height: 1.25;
       margin-bottom: 0;
+    }
+
+    #presenter #joinScreen span:last-child {
+      font-size: clamp(1.1rem, 6.5vh, 3rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #FDC500;
     }
 
     #presenter #qr {
+      box-sizing: content-box;
       margin-bottom: 0;
+      padding: clamp(0.4rem, 2vh, 1rem);
+      border-radius: 14px;
+      background-color: #fff;
     }
 
     #presenter #joinScreen canvas {
-      max-height: 48vh;
-      max-width: 48vh;
+      max-height: 50vh;
+      max-width: 50vh;
     }
   </style>
 <% end %>
@@ -111,6 +200,8 @@
         phx-hook="QRCode"
         data-code={@event.code}
         data-dynamic="true"
+        data-fit={if @iframe, do: "viewport"}
+        data-color={if @iframe, do: "#0B2545"}
         id="qr"
         phx-update="ignore"
         class="rounded-lg mx-auto flex items-center justify-center mb-14"
@@ -128,14 +219,24 @@
   <%= if @current_poll do %>
     <div
       id="poll"
-      class={"#{if (@state.poll_visible || (@iframe && @goto_position == @state.position)), do: "opacity-100", else: "opacity-0 pointer-events-none"} h-full w-full flex flex-col justify-center bg-black/90 absolute z-30 left-1/2 top-1/2 transform -translate-y-1/2 -translate-x-1/2 p-10 transition-opacity"}
+      class={"#{if interaction_visible?(assigns), do: "opacity-100", else: "opacity-0 pointer-events-none"} h-full w-full flex flex-col justify-center bg-black/90 absolute z-30 left-1/2 top-1/2 transform -translate-y-1/2 -translate-x-1/2 p-10 transition-opacity"}
     >
       <div class="w-full md:w-1/2 mx-auto h-full">
+        <% votes = Enum.sum(Enum.map(@current_poll.poll_opts, & &1.vote_count)) %>
+        <div :if={@iframe} class="poll-badge">
+          <span class="poll-badge-label">{gettext("Vote open")}</span>
+          <span class="poll-badge-count">
+            {ngettext("%{count} vote", "%{count} votes", votes)}
+          </span>
+        </div>
         <p class={"#{if @iframe, do: "text-xl mb-12", else: "text-5xl mb-24"} text-white font-bold  text-center"}>
           {@current_poll.title}
         </p>
 
-        <div class={"#{if @iframe, do: "space-y-5", else: "space-y-8"} flex flex-col"}>
+        <div
+          class={"#{if @iframe, do: "poll-options", else: "space-y-8"} flex flex-col"}
+          style={if @iframe, do: "--poll-count: #{max(length(@current_poll.poll_opts), 1)}"}
+        >
           <%= if (length @current_poll.poll_opts) > 0 do %>
             <%= for opt <- @current_poll.poll_opts do %>
               <div class={"#{if @iframe, do: "py-1", else: "py-4"} bg-gray-500 px-6 rounded-3xl flex justify-between items-center relative text-white"}>
@@ -172,7 +273,7 @@
   <div
     :if={@current_word_cloud}
     id="word-cloud"
-    class={"#{if (@state.poll_visible || (@iframe && @goto_position == @state.position)), do: "opacity-100", else: "opacity-0 pointer-events-none"} h-full w-full flex flex-col justify-center bg-black/90 absolute z-30 left-1/2 top-1/2 transform -translate-y-1/2 -translate-x-1/2 p-10 transition-opacity"}
+    class={"#{if interaction_visible?(assigns), do: "opacity-100", else: "opacity-0 pointer-events-none"} h-full w-full flex flex-col justify-center bg-black/90 absolute z-30 left-1/2 top-1/2 transform -translate-y-1/2 -translate-x-1/2 p-10 transition-opacity"}
   >
     <div class="w-full mx-auto h-full flex flex-col justify-center">
       <header class={[
@@ -352,7 +453,12 @@
             @initial_iframe_position || @state.position
           ) %>
         <div class={[if(@current_embed, do: "hidden"), "text-center"]}>
-          <img :if={src} id="current-slide" src={src} class="max-h-screen w-auto!" />
+          <img
+            :if={src}
+            id="current-slide"
+            src={src}
+            class={["max-h-screen w-auto!", if(slide_hidden?(assigns), do: "invisible")]}
+          />
         </div>
       <% else %>
         <div

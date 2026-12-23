@@ -114,6 +114,25 @@ defmodule ClaperWeb.EventLive.Presenter do
 
   defp iframe_slide_url(_, _), do: nil
 
+  # An embedded frame that targets a position shows the interaction of that
+  # position only. The shared results-display setting applies everywhere else.
+  defp interaction_visible?(%{iframe: true, goto_position: goto, state: state})
+       when is_integer(goto),
+       do: goto == state.position
+
+  defp interaction_visible?(%{state: state}), do: state.poll_visible
+
+  # The slide image of a targeted frame would otherwise flash before the
+  # interaction replaces it, on first display and on each return to the slide.
+  defp slide_hidden?(%{iframe: true, goto_position: goto} = assigns) when is_integer(goto) do
+    assigns.state.position != goto or
+      not is_nil(assigns.current_poll) or
+      not is_nil(assigns.current_quiz) or
+      not is_nil(assigns.current_word_cloud)
+  end
+
+  defp slide_hidden?(_assigns), do: false
+
   defp goto_position(value, event) when is_binary(value) and byte_size(value) <= 10 do
     with {position, ""} when position >= 0 and position <= 2_147_483_647 <- Integer.parse(value),
          true <-

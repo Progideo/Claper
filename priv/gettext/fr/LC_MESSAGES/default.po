@@ -4155,3 +4155,16 @@ msgstr "Signal"
 #, elixir-autogen, elixir-format
 msgid "UTC time"
 msgstr "Heure UTC"
+
+#: lib/claper_web/live/event_live/presenter.html.heex
+#, elixir-autogen, elixir-format
+msgid "Vote open"
+msgstr "Vote ouvert"
+
+#: lib/claper_web/live/event_live/presenter.html.heex
+#, elixir-autogen, elixir-format
+msgid "%{count} vote"
+msgid_plural "%{count} votes"
+msgstr[0] "%{count} vote"
+msgstr[1] "%{count} votes"
+msgstr[2] "%{count} votes"
