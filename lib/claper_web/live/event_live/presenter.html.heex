@@ -174,7 +174,14 @@
       font-size: 1em;
       font-weight: 600;
       line-height: 1.25;
-      overflow-wrap: anywhere;
+    }
+
+    /* The address and the session code never break: the frame fit shrinks the
+       text until each holds on its own line. */
+    #presenter #joinScreen .join-url {
+      display: block;
+      white-space: nowrap;
+      font-weight: 700;
     }
 
     #presenter #joinScreen span:nth-of-type(2) {
@@ -186,6 +193,7 @@
       font-size: 2.1em;
       font-weight: 800;
       letter-spacing: 0.06em;
+      white-space: nowrap;
       color: #FDC500;
     }
 
@@ -240,7 +248,11 @@
       >
       </div>
       <span class="font-semibold mb-10 sm:text-3xl md:text-4xl lg:text-6xl">
-        {gettext("Or go to %{url} and use the code:", url: @host)}
+        <%= if @iframe do %>
+          {join_instruction(@host)}
+        <% else %>
+          {gettext("Or go to %{url} and use the code:", url: @host)}
+        <% end %>
       </span>
       <span class="font-semibold mb-10 sm:text-5xl md:text-6xl lg:text-8xl">
         #{String.upcase(@event.code)}

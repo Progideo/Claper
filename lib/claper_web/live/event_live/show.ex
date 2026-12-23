@@ -112,6 +112,7 @@ defmodule ClaperWeb.EventLive.Show do
       |> assign(:attendees_nb, online_attendees(event))
       |> assign(:post_changeset, post_changeset)
       |> assign(:attendee_messages_open, false)
+      |> assign(:waiting_dismissed, false)
       |> assign(:like_posts, reacted_posts(socket, event.id, "👍"))
       |> assign(:love_posts, reacted_posts(socket, event.id, "❤️"))
       |> assign(:lol_posts, reacted_posts(socket, event.id, "😂"))
@@ -249,7 +250,10 @@ defmodule ClaperWeb.EventLive.Show do
 
     if position_changed do
       {:noreply,
-       socket |> assign(:attendee_messages_open, false) |> refresh_current_interaction()}
+       socket
+       |> assign(:attendee_messages_open, false)
+       |> assign(:waiting_dismissed, false)
+       |> refresh_current_interaction()}
     else
       {:noreply, socket}
     end
@@ -440,6 +444,11 @@ defmodule ClaperWeb.EventLive.Show do
   @impl true
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
+  end
+
+  @impl true
+  def handle_event("open-waiting-messages", _params, socket) do
+    {:noreply, assign(socket, :waiting_dismissed, socket.assigns.state.chat_enabled == true)}
   end
 
   @impl true

@@ -13,6 +13,7 @@
   <% messages_open? = prioritise_activity? && messages_available? && @attendee_messages_open %>
   <% activity_only? = prioritise_activity? && !messages_open? %>
   <% split_content? = focus_content? && !prioritise_activity? %>
+  <% waiting? = !focus_content? && !@waiting_dismissed %>
   <% captions_visible? =
     not is_nil(@transcription_config) && @transcription_config.enabled &&
       @transcription_config.visibility in ["both", "attendee"] %>
@@ -36,6 +37,60 @@
         end
       ]}
     >
+      <%!-- Nothing is on screen for attendees: no slide and no activity. --%>
+      <div
+        :if={waiting?}
+        id="waiting-screen"
+        class="absolute inset-0 z-40 flex flex-col items-center overflow-y-auto px-8 pb-8 text-center text-white"
+        style="background-color: #0B2545; font-family: Manrope, Arial, sans-serif;"
+      >
+        <style>
+          @font-face {
+            font-family: Manrope;
+            src: url('<%= ~p"/fonts/Manrope/Manrope.ttf" %>') format('truetype');
+            font-weight: 200 800;
+            font-display: swap;
+          }
+          #waiting-screen .waiting-accent { background-color: #FDC500; }
+          #waiting-screen .waiting-hint { color: #B8C4D6; }
+        </style>
+        <img
+          src={~p"/images/neopro-academy-white.png"}
+          alt="NeoPro Academy"
+          class="mt-[12vh] w-48 max-w-[55%]"
+        />
+        <div class="waiting-accent mb-6 mt-[6vh] h-1 w-14 shrink-0 rounded"></div>
+        <h1 id="waiting-title" class="text-[1.7rem] font-extrabold leading-tight">
+          {@event.name}
+        </h1>
+        <p class="mt-[6vh] text-lg font-semibold leading-snug">
+          {gettext("The next question will appear here.")}
+        </p>
+        <p class="waiting-hint mt-3 text-[0.95rem] font-medium leading-normal">
+          {gettext("Keep this page open, there is nothing to do for now.")}
+        </p>
+        <div class="mt-8 flex gap-2.5" aria-hidden="true">
+          <span class="waiting-accent h-2.5 w-2.5 rounded-full"></span>
+          <span class="waiting-accent h-2.5 w-2.5 rounded-full opacity-60"></span>
+          <span class="waiting-accent h-2.5 w-2.5 rounded-full opacity-30"></span>
+        </div>
+        <div class="mt-auto w-full pt-8">
+          <button
+            :if={@state.chat_enabled}
+            id="waiting-open-messages"
+            type="button"
+            phx-click="open-waiting-messages"
+            class="mb-4 min-h-12 w-full rounded-2xl border px-4 py-3 text-base font-bold text-white"
+            style="border-color: #5B6F8E;"
+          >
+            {gettext("Send a message")}
+          </button>
+          <p class="waiting-hint text-xs font-semibold uppercase tracking-wider">
+            {gettext("Session")} #{String.upcase(@event.code)}
+          </p>
+        </div>
+      </div>
+
       <div
         id="side-menu-shadow"
         phx-click={toggle_side_menu()}

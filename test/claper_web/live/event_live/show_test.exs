@@ -163,6 +163,73 @@ defmodule ClaperWeb.EventLive.ShowTest do
     assert broadcasts in 10..20
   end
 
+  describe "waiting screen" do
+    setup %{user: user} do
+      presentation_file = presentation_file_fixture(%{user: user, length: 2}, [:event])
+      poll_fixture(%{presentation_file_id: presentation_file.id, position: 1, title: "Asked"})
+      %{presentation_file: presentation_file, event: presentation_file.event}
+    end
+
+    test "replaces the chat while the session is parked, with no chat button by default", %{
+      conn: conn,
+      event: event,
+      presentation_file: presentation_file
+    } do
+      state =
+        presentation_state_fixture(%{
+          presentation_file: presentation_file,
+          position: 2,
+          chat_enabled: false
+        })
+
+      {:ok, view, _html} = live(conn, ~p"/e/#{event.code}")
+
+      assert has_element?(view, "#waiting-screen #waiting-title", event.name)
+      assert has_element?(view, "#waiting-screen img[alt='NeoPro Academy']")
+      assert has_element?(view, "#waiting-screen", "The next question will appear here.")
+      refute has_element?(view, "#waiting-open-messages")
+
+      {:ok, _state} = Claper.Presentations.change_page(event, state, 1)
+      refute has_element?(view, "#waiting-screen")
+      assert render(view) =~ "Asked"
+
+      {:ok, _state} = Claper.Presentations.change_page(event, %{state | position: 1}, 2)
+      assert has_element?(view, "#waiting-screen")
+    end
+
+    test "offers the chat when messages are enabled, until the next activity", %{
+      conn: conn,
+      event: event,
+      presentation_file: presentation_file
+    } do
+      state =
+        presentation_state_fixture(%{
+          presentation_file: presentation_file,
+          position: 2,
+          chat_enabled: true
+        })
+
+      {:ok, view, _html} = live(conn, ~p"/e/#{event.code}")
+
+      view |> element("#waiting-open-messages") |> render_click()
+      refute has_element?(view, "#waiting-screen")
+
+      {:ok, _state} = Claper.Presentations.change_page(event, state, 1)
+      {:ok, _state} = Claper.Presentations.change_page(event, %{state | position: 1}, 2)
+      assert has_element?(view, "#waiting-screen #waiting-open-messages")
+    end
+
+    test "stays out of the way while a slide is displayed", %{
+      conn: conn,
+      event: event,
+      presentation_file: presentation_file
+    } do
+      presentation_state_fixture(%{presentation_file: presentation_file, position: 0})
+      {:ok, view, _html} = live(conn, ~p"/e/#{event.code}")
+      refute has_element?(view, "#waiting-screen")
+    end
+  end
+
   test "does not render the focus panel without attendee content", %{conn: conn, user: user} do
     presentation_file = presentation_file_fixture(%{user: user, length: 0}, [:event])
     presentation_state_fixture(%{presentation_file: presentation_file})
