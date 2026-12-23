@@ -6,6 +6,14 @@ on:
     tags: ['v*']
   pull_request:
     branches: [ "main", "dev" ]
+  # Shows the "Run workflow" button. The NeoPro release branches define what
+  # a manual run does; on this branch it only runs the tests.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, without the leading v (for example 3.3.0-neopro.9)"
+        required: true
+        type: string
 
 permissions:
   contents: read
