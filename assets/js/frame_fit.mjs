@@ -64,17 +64,46 @@ export function fitFrame(container, { view = window, before } = {}) {
   });
 }
 
+// The host can enlarge the text some time after the frame was laid out, with
+// no resize or visibility event. Checks made at these delays (ms) after each
+// trigger catch what the observers below would miss.
+const recheckDelays = [150, 500, 1200, 2500, 5000];
+
+// A last resort for a host whose late changes reach no observer at all. A
+// check of a frame that already fits is a single measurement.
+const recheckInterval = 2000;
+
 // Keeps a frame fitted while LiveView patches it, the window resizes, fonts
-// load or the host shows the frame again. `select` returns the container to
-// fit, or nothing while it is absent.
+// load, the host shows the frame again or the size of its content changes for
+// any other reason. `select` returns the container to fit, or nothing while it
+// is absent.
 export function watchFrame(root, select, { view = window, before } = {}) {
   const doc = root.ownerDocument;
   let queued = false;
   let active = true;
+  let timers = [];
+  let observed = [];
+
+  // Sizes change while the scale is being searched: only a change that
+  // remains once the search is over starts another one.
+  const sizes = view.ResizeObserver ? new view.ResizeObserver(schedule) : null;
+
+  function observeSizes(container) {
+    if (!sizes) return;
+    const targets = container ? [container, ...container.children] : [];
+    if (targets.length === observed.length && targets.every((t, i) => t === observed[i])) return;
+
+    sizes.disconnect();
+    targets.forEach(target => sizes.observe(target));
+    observed = targets;
+  }
 
   function run() {
     queued = false;
-    if (active) fitFrame(select(), { view, before });
+    if (!active) return;
+    const container = select();
+    fitFrame(container, { view, before });
+    observeSizes(container);
   }
 
   function schedule() {
@@ -83,20 +112,35 @@ export function watchFrame(root, select, { view = window, before } = {}) {
     Promise.resolve().then(run);
   }
 
+  function recheck() {
+    timers.forEach(timer => view.clearTimeout(timer));
+    timers = recheckDelays.map(delay => view.setTimeout(schedule, delay));
+    schedule();
+  }
+
   const observer = new view.MutationObserver(schedule);
   observer.observe(root, { childList: true, subtree: true, characterData: true });
   view.addEventListener("resize", schedule);
-  doc.addEventListener("visibilitychange", schedule);
+  view.addEventListener("pageshow", recheck);
+  view.addEventListener("focus", recheck);
+  doc.addEventListener("visibilitychange", recheck);
   doc.fonts?.ready.then(schedule);
+  const interval = view.setInterval(schedule, recheckInterval);
   run();
+  recheck();
 
   return {
     refresh: schedule,
     destroy() {
       active = false;
+      timers.forEach(timer => view.clearTimeout(timer));
+      view.clearInterval(interval);
       observer.disconnect();
+      sizes?.disconnect();
       view.removeEventListener("resize", schedule);
-      doc.removeEventListener("visibilitychange", schedule);
+      view.removeEventListener("pageshow", recheck);
+      view.removeEventListener("focus", recheck);
+      doc.removeEventListener("visibilitychange", recheck);
     },
   };
 }

@@ -57,10 +57,11 @@ An activity frame accepts the same option
 (`presenter?iframe=1&goto=3&idle=1`). The session is then parked three seconds
 after the frame leaves the screen, unless another frame was displayed in the
 meantime: going from one activity to the next, or from a question to the frame
-that shows its results, keeps the question on the attendees' screens. This
-relies on the host reporting that the frame is hidden. A host that reports
-nothing leaves the question in place, as without the option. A lost
-connection never parks the session.
+that shows its results, keeps the question on the attendees' screens. A host
+that closes the frame without reporting anything is covered too: the session is
+parked five seconds after the frame's connection ends, under the same rule. A
+brief loss of connection therefore changes nothing, since the frame reconnects
+and takes its position back. A longer one parks the session until it does.
 
 ### Frame sizes
 

@@ -209,10 +209,7 @@ defmodule ClaperWeb.EventLive.Presenter do
       )
       when not is_nil(token) do
     delay = Application.get_env(:claper, :frame_idle_delay, 3_000)
-
-    FrameFocus.release(event.id, token, delay, fn ->
-      Presentations.change_page(event, state, idle_position(event))
-    end)
+    FrameFocus.release(event.id, token, delay, park(event, state))
 
     {:noreply, socket}
   end
@@ -227,7 +224,7 @@ defmodule ClaperWeb.EventLive.Presenter do
 
     if leader?(socket, event) do
       token = make_ref()
-      FrameFocus.claim(event.id, token)
+      FrameFocus.claim(event.id, token, focus_options(socket))
       socket = assign(socket, :focus_token, token)
 
       case Presentations.change_page(event, state, position) do
@@ -238,6 +235,20 @@ defmodule ClaperWeb.EventLive.Presenter do
     else
       socket
     end
+  end
+
+  # A host can close an `idle=1` frame without notice when its slide is left:
+  # the end of this process then parks the session, after a delay long enough
+  # for a brief loss of connection to reconnect and claim the position again.
+  defp focus_options(%{assigns: %{leave_idle: true, event: event, state: state}}) do
+    delay = Application.get_env(:claper, :frame_idle_down_delay, 5_000)
+    [owner: self(), on_down: {delay, park(event, state)}]
+  end
+
+  defp focus_options(_socket), do: []
+
+  defp park(event, state) do
+    fn -> Presentations.change_page(event, state, idle_position(event)) end
   end
 
   defp leader?(%{assigns: %{current_user: current_user}} = _socket, event) do
