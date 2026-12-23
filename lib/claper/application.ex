@@ -29,6 +29,7 @@ defmodule Claper.Application do
       # {Claper.Worker, arg}
       {Finch, name: Swoosh.Finch},
       {Task.Supervisor, name: Claper.TaskSupervisor},
+      Claper.Presentations.FrameFocus,
       {Registry, keys: :unique, name: Claper.TranscriptionRegistry},
       {DynamicSupervisor, name: Claper.TranscriptionSupervisor, strategy: :one_for_one},
       {Oidcc.ProviderConfiguration.Worker,

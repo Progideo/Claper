@@ -2,7 +2,8 @@ const visibilityDelay = 150;
 
 export function watchSlideVisibility(frame, sendGoto) {
   const doc = frame.ownerDocument;
-  const Observer = doc.defaultView.IntersectionObserver;
+  const view = doc.defaultView;
+  const Observer = view.IntersectionObserver;
   if (typeof Observer !== "function") {
     if (doc.visibilityState === "visible") sendGoto("goto");
     return;
@@ -43,14 +44,22 @@ export function watchSlideVisibility(frame, sendGoto) {
 
   function visibilityChanged() {
     if (doc.visibilityState !== "visible") {
-      pending = true;
-      cancelActivation();
+      left();
       return;
     }
     scheduleActivation();
   }
 
+  // Reports a frame that was displayed and leaves the screen, once.
+  function left() {
+    const wasActive = !pending;
+    pending = true;
+    cancelActivation();
+    if (wasActive && connected) sendGoto("goto_hidden");
+  }
+
   doc.addEventListener("visibilitychange", visibilityChanged);
+  view.addEventListener?.("pagehide", left);
   confirmIntersection("goto");
 
   return {
@@ -60,11 +69,14 @@ export function watchSlideVisibility(frame, sendGoto) {
     },
     reconnected() {
       connected = true;
+      // The server lost track of a displayed frame with the connection.
+      pending = true;
       scheduleActivation();
     },
     destroy() {
       cancelActivation();
       doc.removeEventListener("visibilitychange", visibilityChanged);
+      view.removeEventListener?.("pagehide", left);
     },
   };
 }
