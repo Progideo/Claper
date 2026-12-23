@@ -62,6 +62,7 @@ defmodule ClaperWeb.EventLive.Presenter do
         |> assign(:event, event)
         |> assign(:iframe, iframe)
         |> assign(:join_only, join_only)
+        |> assign(:hide_title, iframe and params["title"] == "0")
         |> assign_goto(params["goto"], event)
         |> assign(:state, event.presentation_file.presentation_state)
         |> assign(:posts, list_posts(socket, event.uuid))

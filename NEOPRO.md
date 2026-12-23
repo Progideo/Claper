@@ -47,19 +47,27 @@ when embedded.
 
 ### Frame sizes
 
-An embedded poll scales with its frame, whatever the size of the frame and the
-display scaling of the host. The title and the answers always fit, with their
-percentages. A frame at least twice as wide as it is high is treated as a
-"vote open" badge beside a question that the slide already shows: it displays
-the vote status and the number of votes, without the question or the answers.
-Use a 16:9 frame to show the answers and their results.
+An embedded poll derives its sizes from the frame and from the number of
+answers. PowerPoint can also enlarge text on its own in Slideshow mode, so the
+page measures what was laid out and lowers a scale factor (`--frame-fit`) until
+the title, the answers and their percentages fit. It measures again when
+LiveView updates the poll, when the frame is resized or shown again, and once
+the fonts have loaded. Long answers wrap inside their row.
+
+A frame at least twice as wide as it is high is treated as a "vote open" badge
+beside a question that the slide already shows: it displays the vote status and
+the number of votes, without the question or the answers. Use a 16:9 frame to
+show the answers and their results. Add `&title=0` to a frame URL to leave the
+question to the slide and give the answers the whole frame, for example
+`presenter?iframe=1&goto=3&title=0`.
 
 A frame with a `goto` shows the interaction of its position only. The slide
 image stays hidden until the frame has applied its position and whenever an
 interaction covers it, so the imported page does not flash before the poll.
 
-The embedded QR screen sizes the code from the smaller side of the frame and
-uses the NeoPro colours.
+The embedded QR screen puts the code on the left, sized from the frame, with
+the instructions and the session code beside it. The text is fitted the same
+way.
 
 ### Returning to a PowerPoint activity
 

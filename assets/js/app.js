@@ -16,6 +16,7 @@ import "moment/locale/ja";
 import QRCodeStyling from "qr-code-styling";
 import { Presenter } from "./presenter";
 import { watchSlideVisibility } from "./presenter_slide_visibility.mjs";
+import { fitFrame, watchFrame } from "./frame_fit.mjs";
 import { Manager } from "./manager";
 import { AudioCapture } from "./audio_capture";
 import DateTimeLocal from "./date_time_local.mjs";
@@ -457,9 +458,13 @@ Hooks.Presenter = {
       this.pushEvent("goto", {});
     }
     this.presenter.init();
+    if (this.el.hasAttribute("data-fit-frame")) {
+      this.frameFit = watchFrame(this.el, () => this.el.querySelector("#poll"));
+    }
   },
   updated() {
     this.presenter.update();
+    this.frameFit?.refresh();
   },
   disconnected() {
     this.slideVisibility?.disconnected();
@@ -469,6 +474,7 @@ Hooks.Presenter = {
   },
   destroyed() {
     this.slideVisibility?.destroy();
+    this.frameFit?.destroy();
   },
 };
 Hooks.Manager = {
@@ -966,10 +972,10 @@ Hooks.QRCode = {
       ? root.clientWidth * 0.25
       : parseInt(this.el.dataset.size || "240", 10);
 
-    // Embedded join screen: a PowerPoint frame can have any shape, so size the
-    // code from the smaller side to keep it large without cropping the text.
+    // Embedded join screen: the code sits beside the text, sized from the
+    // frame so it stays large in any frame shape.
     if (this.el.dataset.fit === "viewport") {
-      size = Math.floor(Math.min(root.clientHeight * 0.5, root.clientWidth * 0.4));
+      size = Math.floor(Math.min(root.clientHeight * 0.66, root.clientWidth * 0.38));
       this.el.style.width = size + "px";
       this.el.style.height = size + "px";
     } else if (this.el.dataset.dynamic) {
@@ -1007,10 +1013,16 @@ Hooks.QRCode = {
         height: size,
       });
     }
+
+    if (this.el.dataset.fit === "viewport") fitFrame(this.el.parentElement);
   },
   mounted() {
     window.addEventListener("resize", this.draw.bind(this));
     this.draw();
+    if (this.el.dataset.fit === "viewport") {
+      document.fonts?.ready.then(() => fitFrame(this.el.parentElement));
+      document.addEventListener("visibilitychange", () => fitFrame(this.el.parentElement));
+    }
   },
   updated() {},
   destroyed() {},
