@@ -961,13 +961,20 @@ Hooks.QRCode = {
         "/e/" +
         this.el.dataset.code
       : window.location.href;
+    var root = document.documentElement;
     var size = this.el.dataset.dynamic
-      ? document.documentElement.clientWidth * 0.25
+      ? root.clientWidth * 0.25
       : parseInt(this.el.dataset.size || "240", 10);
 
-    if (this.el.dataset.dynamic) {
-      this.el.style.width = document.documentElement.clientWidth * 0.27 + "px";
-      this.el.style.height = document.documentElement.clientWidth * 0.27 + "px";
+    // Embedded join screen: a PowerPoint frame can have any shape, so size the
+    // code from the smaller side to keep it large without cropping the text.
+    if (this.el.dataset.fit === "viewport") {
+      size = Math.floor(Math.min(root.clientHeight * 0.5, root.clientWidth * 0.4));
+      this.el.style.width = size + "px";
+      this.el.style.height = size + "px";
+    } else if (this.el.dataset.dynamic) {
+      this.el.style.width = root.clientWidth * 0.27 + "px";
+      this.el.style.height = root.clientWidth * 0.27 + "px";
     }
 
     if (this.qrCode == null) {
@@ -978,10 +985,11 @@ Hooks.QRCode = {
         data: url,
         cornersSquareOptions: {
           type: "square",
+          color: this.el.dataset.color || "#000000",
         },
         dotsOptions: {
           type: "square",
-          color: "#000000",
+          color: this.el.dataset.color || "#000000",
         },
         backgroundOptions: {
           color: "#ffffff",
