@@ -61,6 +61,17 @@ manager), the screen offers a button that opens the chat until the next
 activity. Messages are enabled by default in Claper: disable them on the
 template event, and its copies inherit the setting.
 
+While an activity is on screen, the attendee page takes the same NeoPro look
+as the waiting screen: navy background, Manrope, the NeoPro Academy logo and
+the session code in the header, a yellow action button that stays at the
+bottom of the page. Every activity type (poll, quiz, word cloud, form, web
+content) takes the whole page. The components keep their utility classes; the
+look comes from the `np-*` hooks and the `#attendee-room.np-room` rules at the
+end of `assets/css/app.css`. After a vote the page says so, and reminds
+attendees that the results appear on the presenter's screen while they are
+hidden on phones. Quiz corrections label the correct answer and the attendee's
+own answer in words, not only by colour.
+
 An activity frame accepts the same option
 (`presenter?iframe=1&goto=3&idle=1`). The session is then parked three seconds
 after the frame leaves the screen, unless another frame was displayed in the

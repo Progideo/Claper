@@ -4174,3 +4174,18 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "Send a message"
 msgstr ""
+
+#: lib/claper_web/live/event_live/poll_component.ex
+#, elixir-autogen, elixir-format
+msgid "The results will appear on the presenter's screen."
+msgstr ""
+
+#: lib/claper_web/live/event_live/quiz_component.ex
+#, elixir-autogen, elixir-format
+msgid "Correct answer"
+msgstr ""
+
+#: lib/claper_web/live/event_live/quiz_component.ex
+#, elixir-autogen, elixir-format
+msgid "Your answer"
+msgstr ""

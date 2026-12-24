@@ -44,7 +44,7 @@ defmodule ClaperWeb.EventLive.FormComponent do
       <div
         id="extended-form"
         class={[
-          "w-full rounded-2xl bg-gray-900 p-4 text-gray-100",
+          "np-card w-full rounded-2xl bg-gray-900 p-4 text-gray-100",
           @focus_mode && "shadow-none ring-0",
           !@focus_mode && "shadow-2xl ring-1 ring-white/10"
         ]}
@@ -71,8 +71,8 @@ defmodule ClaperWeb.EventLive.FormComponent do
             </svg>
           </button>
 
-          <p class="mb-1 text-xs font-semibold text-gray-400">{gettext("Current form")}</p>
-          <p class="mb-4 text-lg font-bold leading-snug text-white">{@form.title}</p>
+          <p class="np-kicker mb-1 text-xs font-semibold text-gray-400">{gettext("Current form")}</p>
+          <p class="np-title mb-4 text-lg font-bold leading-snug text-white">{@form.title}</p>
         </div>
         <%= form_for :form_submit, "#", [id: @id, phx_change: "validate", phx_target: @myself, phx_submit: "submit"], fn f -> %>
           <div class="flex flex-col gap-3">
