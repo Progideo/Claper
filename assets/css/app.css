@@ -893,3 +893,10 @@
   font-size: 64px;
   font-weight: 800;
 }
+
+/* Once the vote is sent, the invitation to choose would be misleading. */
+#attendee-room.np-room .np-hint-done {
+  height: 0;
+  margin-bottom: 8px;
+  overflow: hidden;
+}

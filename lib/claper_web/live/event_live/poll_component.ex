@@ -69,13 +69,16 @@ defmodule ClaperWeb.EventLive.PollComponent do
 
           <p class="np-kicker mb-1 text-xs font-semibold text-gray-400">{gettext("Current poll")}</p>
           <p class="np-title mb-1 text-lg font-bold leading-snug text-white">{@poll.title}</p>
-          <%= if @poll.multiple do %>
-            <p class="np-hint mb-4 text-sm text-gray-400">
+          <p class={[
+            "np-hint mb-4 text-sm text-gray-400",
+            @current_poll_vote != [] && "np-hint-done"
+          ]}>
+            <%= if @poll.multiple do %>
               {gettext("Select one or multiple options")}
-            </p>
-          <% else %>
-            <p class="np-hint mb-4 text-sm text-gray-400">{gettext("Select one option")}</p>
-          <% end %>
+            <% else %>
+              {gettext("Select one option")}
+            <% end %>
+          </p>
         </div>
         <div class="np-body">
           <div id="poll-options" class="flex flex-col gap-2">

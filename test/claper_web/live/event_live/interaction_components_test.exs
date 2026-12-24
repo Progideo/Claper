@@ -80,6 +80,8 @@ defmodule ClaperWeb.EventLive.InteractionComponentsTest do
              "The results will appear on the presenter's screen."
 
     assert "np-opt-on" in classes(submitted_document, "#poll-options > div:last-child")
+    assert "np-hint-done" in classes(submitted_document, ".np-hint")
+    refute "np-hint-done" in classes(document, ".np-hint")
   end
 
   test "form uses the feature preview card and field styling" do
