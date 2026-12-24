@@ -70,6 +70,18 @@ defmodule ClaperWeb.EventLive.InteractionComponentsTest do
       |> Floki.parse_document!()
 
     assert_submitted_button(submitted_document, "Voted")
+
+    # NeoPro look: style hooks, and a hint while the results are hidden.
+    assert "np-opt-on" in option_classes
+    assert Floki.find(document, ".np-footer button[phx-click=vote]") != []
+    assert Floki.find(submitted_document, ".np-done button[data-submitted]") != []
+
+    assert Floki.text(Floki.find(submitted_document, ".np-done-hint")) =~
+             "The results will appear on the presenter's screen."
+
+    assert "np-opt-on" in classes(submitted_document, "#poll-options > div:last-child")
+    assert "np-hint-done" in classes(submitted_document, ".np-hint")
+    refute "np-hint-done" in classes(document, ".np-hint")
   end
 
   test "form uses the feature preview card and field styling" do

@@ -1,12 +1,12 @@
 <%= if @started || @is_leader do %>
+  <%!-- Every activity takes the whole page; messages stay one tap away. --%>
   <% prioritise_activity? =
     match?(%Claper.Polls.Poll{}, @current_interaction) ||
-      match?(%Claper.Quizzes.Quiz{}, @current_interaction) %>
-  <% interaction_mode? =
-    prioritise_activity? ||
+      match?(%Claper.Quizzes.Quiz{}, @current_interaction) ||
       match?(%Claper.Forms.Form{}, @current_interaction) ||
       match?(%Claper.WordClouds.WordCloud{}, @current_interaction) ||
       match?(%Claper.Embeds.Embed{attendee_visibility: true}, @current_interaction) %>
+  <% interaction_mode? = prioritise_activity? %>
   <% focus_content? = not is_nil(@current_slide_url) || interaction_mode? %>
   <% messages_available? =
     @state.chat_enabled || @post_count > 0 || @state.message_reaction_enabled %>
@@ -22,6 +22,7 @@
       id="attendee-room"
       class={[
         "relative mx-auto grid h-[100dvh] w-full max-w-lg overflow-hidden bg-black font-display shadow-2xl",
+        interaction_mode? && "np-room",
         cond do
           activity_only? && captions_visible? ->
             "grid-rows-[auto_minmax(0,1fr)_auto]"
@@ -187,11 +188,20 @@
             phx-click={toggle_side_menu()}
             class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary-500 px-4 text-sm font-bold uppercase text-white shadow-lg shadow-primary-900/30"
           >
-            <img src="/images/icons/menu-outline.svg" class="h-5 w-5" />
-            <span>#{@event.code}</span>
+            <img src="/images/icons/menu-outline.svg" class="np-off h-5 w-5" />
+            <span class="np-off">#{@event.code}</span>
+            <img
+              :if={interaction_mode?}
+              src={~p"/images/neopro-academy-white.png"}
+              alt="NeoPro Academy"
+              class="np-logo"
+            />
           </button>
+          <span :if={interaction_mode?} id="np-session" class="np-session">
+            {gettext("Session")} #{String.upcase(@event.code)}
+          </span>
 
-          <div class="ml-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white">
+          <div class="np-off ml-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white">
             <img src="/images/icons/online-users.svg" class="h-5 w-5" />
             <span id="counter" phx-update="ignore" phx-hook="UpdateAttendees">
               {@attendees_nb}
@@ -236,7 +246,7 @@
 
         <%= case @current_interaction do %>
           <% %Claper.Polls.Poll{} -> %>
-            <div class="p-3">
+            <div class="np-wrap np-fill p-3">
               <.live_component
                 module={ClaperWeb.EventLive.PollComponent}
                 id={"#{@current_interaction.id}-poll"}
@@ -251,7 +261,7 @@
               />
             </div>
           <% %Claper.Forms.Form{} -> %>
-            <div class="max-h-[40dvh] overflow-y-auto overscroll-contain p-3">
+            <div class="np-wrap np-fill p-3">
               <.live_component
                 module={ClaperWeb.EventLive.FormComponent}
                 id={"#{@current_interaction.id}-form"}
@@ -265,7 +275,7 @@
               />
             </div>
           <% %Claper.Quizzes.Quiz{} -> %>
-            <div class="p-3">
+            <div class="np-wrap np-fill p-3">
               <.live_component
                 module={ClaperWeb.EventLive.QuizComponent}
                 id={"#{@current_interaction.id}-quiz"}
@@ -281,7 +291,7 @@
               />
             </div>
           <% %Claper.WordClouds.WordCloud{} -> %>
-            <div class="max-h-[40dvh] overflow-y-auto overscroll-contain p-3">
+            <div class="np-wrap np-fill p-3">
               <.live_component
                 module={ClaperWeb.EventLive.WordCloudComponent}
                 id={"#{@current_interaction.id}-word-cloud"}
@@ -291,7 +301,7 @@
               />
             </div>
           <% %Claper.Embeds.Embed{attendee_visibility: true} -> %>
-            <div class="max-h-[40dvh] overflow-y-auto overscroll-contain p-3">
+            <div class="np-wrap np-fill p-3">
               <.live_component
                 id={"#{@current_interaction.id}-embed"}
                 module={ClaperWeb.EventLive.EmbedComponent}

@@ -40,7 +40,7 @@ defmodule ClaperWeb.EventLive.PollComponent do
       <div
         id="extended-poll"
         class={[
-          "w-full rounded-2xl bg-gray-900 p-4 text-gray-100",
+          "np-card w-full rounded-2xl bg-gray-900 p-4 text-gray-100",
           @focus_mode && "shadow-none ring-0",
           !@focus_mode && "shadow-2xl ring-1 ring-white/10"
         ]}
@@ -67,36 +67,42 @@ defmodule ClaperWeb.EventLive.PollComponent do
             </svg>
           </button>
 
-          <p class="mb-1 text-xs font-semibold text-gray-400">{gettext("Current poll")}</p>
-          <p class="mb-1 text-lg font-bold leading-snug text-white">{@poll.title}</p>
-          <%= if @poll.multiple do %>
-            <p class="mb-4 text-sm text-gray-400">{gettext("Select one or multiple options")}</p>
-          <% else %>
-            <p class="mb-4 text-sm text-gray-400">{gettext("Select one option")}</p>
-          <% end %>
+          <p class="np-kicker mb-1 text-xs font-semibold text-gray-400">{gettext("Current poll")}</p>
+          <p class="np-title mb-1 text-lg font-bold leading-snug text-white">{@poll.title}</p>
+          <p class={[
+            "np-hint mb-4 text-sm text-gray-400",
+            @current_poll_vote != [] && "np-hint-done"
+          ]}>
+            <%= if @poll.multiple do %>
+              {gettext("Select one or multiple options")}
+            <% else %>
+              {gettext("Select one option")}
+            <% end %>
+          </p>
         </div>
-        <div>
+        <div class="np-body">
           <div id="poll-options" class="flex flex-col gap-2">
             <%= if (length @poll.poll_opts) > 0 do %>
               <%= for {opt, idx} <- Enum.with_index(@poll.poll_opts) do %>
                 <%= if (length @current_poll_vote) > 0 do %>
                   <% voted = Enum.any?(@current_poll_vote, &(&1.poll_opt_id == opt.id)) %>
                   <div class={[
-                    "relative flex shrink-0 items-center justify-between overflow-hidden rounded-xl border bg-gray-800 px-3 py-2 text-sm font-semibold text-white",
-                    voted && "border-primary-400",
-                    !voted && "border-gray-700"
+                    "np-opt relative flex shrink-0 items-center justify-between overflow-hidden rounded-xl border bg-gray-800 px-3 py-2 text-sm font-semibold text-white",
+                    voted && "np-opt-on border-primary-400",
+                    !voted && "border-gray-700",
+                    !voted && !@show_results && "np-opt-dim"
                   ]}>
                     <div
                       style={"width: #{if @show_results, do: opt.percentage, else: 0}%;"}
                       class={[
-                        "absolute inset-y-0 left-0 rounded-lg bg-primary-900/40 transition-all duration-700",
+                        "np-bar absolute inset-y-0 left-0 rounded-lg bg-primary-900/40 transition-all duration-700",
                         voted && "bg-primary-700/60"
                       ]}
                     >
                     </div>
                     <div class="z-10 flex min-w-0 items-center gap-3 text-left">
                       <span class={[
-                        "grid h-4 w-4 shrink-0 place-items-center border-2",
+                        "np-mark grid h-4 w-4 shrink-0 place-items-center border-2",
                         @poll.multiple && "rounded",
                         !@poll.multiple && "rounded-full",
                         voted && "border-primary-300",
@@ -114,7 +120,10 @@ defmodule ClaperWeb.EventLive.PollComponent do
                       </span>
                       <span class="min-w-0 flex-1 pr-2">{opt.content}</span>
                     </div>
-                    <span :if={@show_results} class="z-10 shrink-0 text-xs font-bold text-white">
+                    <span
+                      :if={@show_results}
+                      class="np-pct z-10 shrink-0 text-xs font-bold text-white"
+                    >
                       {opt.percentage}% ({opt.vote_count})
                     </span>
                   </div>
@@ -125,21 +134,21 @@ defmodule ClaperWeb.EventLive.PollComponent do
                     phx-value-opt={idx}
                     aria-pressed={to_string(Enum.member?(@selected_poll_opt, "#{idx}"))}
                     class={[
-                      "relative flex shrink-0 items-center justify-between overflow-hidden rounded-xl border px-3 py-2 text-sm font-semibold text-white transition-colors",
+                      "np-opt relative flex shrink-0 items-center justify-between overflow-hidden rounded-xl border px-3 py-2 text-sm font-semibold text-white transition-colors",
                       Enum.member?(@selected_poll_opt, "#{idx}") &&
-                        "border-primary-400 bg-primary-900/40",
+                        "np-opt-on border-primary-400 bg-primary-900/40",
                       !Enum.member?(@selected_poll_opt, "#{idx}") &&
                         "border-gray-700 bg-gray-800 hover:border-primary-400"
                     ]}
                   >
                     <div
                       style={"width: #{if @show_results, do: opt.percentage, else: 0}%;"}
-                      class="absolute inset-y-0 left-0 rounded-lg bg-primary-900/40 transition-all duration-700"
+                      class="np-bar absolute inset-y-0 left-0 rounded-lg bg-primary-900/40 transition-all duration-700"
                     >
                     </div>
                     <div class="z-10 flex min-w-0 items-center gap-3 text-left">
                       <span class={[
-                        "grid h-4 w-4 shrink-0 place-items-center border-2",
+                        "np-mark grid h-4 w-4 shrink-0 place-items-center border-2",
                         @poll.multiple && "rounded",
                         !@poll.multiple && "rounded-full",
                         Enum.member?(@selected_poll_opt, "#{idx}") && "border-primary-300",
@@ -157,7 +166,10 @@ defmodule ClaperWeb.EventLive.PollComponent do
                       </span>
                       <span class="min-w-0 flex-1 pr-2">{opt.content}</span>
                     </div>
-                    <span :if={@show_results} class="z-10 shrink-0 text-xs font-bold text-white">
+                    <span
+                      :if={@show_results}
+                      class="np-pct z-10 shrink-0 text-xs font-bold text-white"
+                    >
                       {opt.percentage}% ({opt.vote_count})
                     </span>
                   </button>
@@ -167,46 +179,54 @@ defmodule ClaperWeb.EventLive.PollComponent do
           </div>
 
           <%= if (length @current_poll_vote) > 0 do %>
-            <button
-              type="button"
-              disabled
-              data-submitted
-              class="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm font-bold text-gray-400"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="h-5 w-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                <path d="M5 12l5 5l10 -10" />
-              </svg>
-              {gettext("Voted")}
-            </button>
-          <% else %>
-            <%= if (length @selected_poll_opt) == 0 do %>
+            <div class="np-done">
               <button
                 type="button"
                 disabled
-                class="mt-4 w-full cursor-not-allowed rounded-lg bg-gray-700 px-3 py-2 text-sm font-bold text-gray-400"
+                data-submitted
+                class="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-gray-700 px-3 py-2 text-sm font-bold text-gray-400"
               >
-                {gettext("Vote")}
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                  <path d="M5 12l5 5l10 -10" />
+                </svg>
+                {gettext("Voted")}
               </button>
-            <% else %>
-              <button
-                phx-click="vote"
-                phx-disable-with="..."
-                class="btn-gradient mt-4 w-full rounded-lg px-3 py-2 text-sm font-bold transition-colors"
-              >
-                {gettext("Vote")}
-              </button>
-            <% end %>
+              <p :if={!@show_results} class="np-done-hint hidden">
+                {gettext("The results will appear on the presenter's screen.")}
+              </p>
+            </div>
+          <% else %>
+            <div class="np-footer">
+              <%= if (length @selected_poll_opt) == 0 do %>
+                <button
+                  type="button"
+                  disabled
+                  class="np-btn-off mt-4 w-full cursor-not-allowed rounded-lg bg-gray-700 px-3 py-2 text-sm font-bold text-gray-400"
+                >
+                  {gettext("Vote")}
+                </button>
+              <% else %>
+                <button
+                  phx-click="vote"
+                  phx-disable-with="..."
+                  class="btn-gradient mt-4 w-full rounded-lg px-3 py-2 text-sm font-bold transition-colors"
+                >
+                  {gettext("Vote")}
+                  <span :if={@poll.multiple}>({length(@selected_poll_opt)})</span>
+                </button>
+              <% end %>
+            </div>
           <% end %>
         </div>
       </div>

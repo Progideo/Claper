@@ -192,6 +192,8 @@ defmodule ClaperWeb.EventLive.ShowTest do
       {:ok, _state} = Claper.Presentations.change_page(event, state, 1)
       refute has_element?(view, "#waiting-screen")
       assert render(view) =~ "Asked"
+      assert has_element?(view, "#attendee-room.np-room #np-session", String.upcase(event.code))
+      assert has_element?(view, "#room-topbar img.np-logo[alt='NeoPro Academy']")
 
       {:ok, _state} = Claper.Presentations.change_page(event, %{state | position: 1}, 2)
       assert has_element?(view, "#waiting-screen")

@@ -40,7 +40,7 @@ defmodule ClaperWeb.EventLive.EmbedComponent do
       <div
         id="extended-embed"
         class={[
-          "w-full rounded-2xl bg-gray-900 p-4 text-gray-100",
+          "np-card w-full rounded-2xl bg-gray-900 p-4 text-gray-100",
           @focus_mode && "shadow-none ring-0",
           !@focus_mode && "shadow-2xl ring-1 ring-white/10"
         ]}
@@ -67,8 +67,10 @@ defmodule ClaperWeb.EventLive.EmbedComponent do
             </svg>
           </button>
 
-          <p class="mb-1 text-xs font-semibold text-gray-400">{gettext("Current web content")}</p>
-          <p class="mb-4 text-lg font-bold leading-snug text-white">{@embed.title}</p>
+          <p class="np-kicker mb-1 text-xs font-semibold text-gray-400">
+            {gettext("Current web content")}
+          </p>
+          <p class="np-title mb-4 text-lg font-bold leading-snug text-white">{@embed.title}</p>
         </div>
         <div class={[
           "w-full rounded-xl",

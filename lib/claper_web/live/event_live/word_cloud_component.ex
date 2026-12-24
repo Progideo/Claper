@@ -13,10 +13,12 @@ defmodule ClaperWeb.EventLive.WordCloudComponent do
 
     ~H"""
     <div class="font-display">
-      <div id="extended-word-cloud" class="w-full rounded-2xl bg-gray-900 p-4 text-gray-100">
-        <p class="mb-1 text-xs font-semibold text-gray-400">{gettext("Current word cloud")}</p>
-        <p class="mb-1 text-lg font-bold leading-snug text-white">{@word_cloud.title}</p>
-        <p :if={@remaining > 0} class="mb-4 text-sm text-gray-400">
+      <div id="extended-word-cloud" class="np-card w-full rounded-2xl bg-gray-900 p-4 text-gray-100">
+        <p class="np-kicker mb-1 text-xs font-semibold text-gray-400">
+          {gettext("Current word cloud")}
+        </p>
+        <p class="np-title mb-1 text-lg font-bold leading-snug text-white">{@word_cloud.title}</p>
+        <p :if={@remaining > 0} class="np-hint mb-4 text-sm text-gray-400">
           {gettext("Type your own word or phrase")}
         </p>
 
@@ -59,7 +61,7 @@ defmodule ClaperWeb.EventLive.WordCloudComponent do
         <div :if={@own_words != []} class="mt-3 flex flex-wrap gap-1">
           <span
             :for={entry <- @own_words}
-            class="rounded-full bg-gray-800 px-3 py-1 text-xs font-semibold text-gray-200"
+            class="np-chip rounded-full bg-gray-800 px-3 py-1 text-xs font-semibold text-gray-200"
           >
             {entry.content}
           </span>
@@ -69,7 +71,7 @@ defmodule ClaperWeb.EventLive.WordCloudComponent do
           :if={@word_cloud.show_results and @words != []}
           id={"#{@id}-cloud"}
           words={@words}
-          text_color="var(--color-primary-300)"
+          text_color="#FDC500"
           class="mt-4 py-2"
         />
       </div>

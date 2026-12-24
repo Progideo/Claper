@@ -297,7 +297,7 @@ msgstr[2] "Choix %{count}"
 #: lib/claper_web/live/event_live/poll_component.ex
 #, elixir-autogen, elixir-format
 msgid "Current poll"
-msgstr "Sondage actuel"
+msgstr "Sondage"
 
 #: lib/claper_web/live/event_live/poll_component.ex
 #, elixir-autogen, elixir-format
@@ -544,7 +544,7 @@ msgstr "Ajoutez un formulaire pour recueillir les données de votre public."
 #: lib/claper_web/live/event_live/form_component.ex
 #, elixir-autogen, elixir-format
 msgid "Current form"
-msgstr "Formulaire actuel"
+msgstr "Formulaire"
 
 #: lib/claper_web/live/event_live/manage.html.heex
 #, elixir-autogen, elixir-format
@@ -613,12 +613,12 @@ msgstr "Type"
 #: lib/claper_web/live/event_live/poll_component.ex
 #, elixir-autogen, elixir-format
 msgid "Select one option"
-msgstr "Sélectionnez une option"
+msgstr "Choisissez une réponse"
 
 #: lib/claper_web/live/event_live/poll_component.ex
 #, elixir-autogen, elixir-format
 msgid "Select one or multiple options"
-msgstr "Sélectionnez une ou plusieurs options"
+msgstr "Plusieurs réponses possibles"
 
 #: lib/claper_web/live/poll_live/form_component.html.heex
 #, elixir-autogen, elixir-format
@@ -724,7 +724,7 @@ msgstr "Envoyer le lien pour réinitialiser le mot de passe"
 #: lib/claper_web/live/event_live/embed_component.ex
 #, elixir-autogen, elixir-format
 msgid "Current web content"
-msgstr "Contenu web actuel"
+msgstr "Contenu web"
 
 #: lib/claper_web/live/event_live/manage.html.heex
 #, elixir-autogen, elixir-format
@@ -1211,7 +1211,7 @@ msgstr "Score moyen"
 #: lib/claper_web/live/event_live/quiz_component.ex
 #, elixir-autogen, elixir-format
 msgid "Current quiz"
-msgstr "Quiz actuel"
+msgstr "Quiz"
 
 #: lib/claper_web/live/event_live/manage_attendees_options_component.ex
 #, elixir-autogen, elixir-format
@@ -1293,7 +1293,7 @@ msgstr "Afficher les instructions pour rejoindre"
 #: lib/claper_web/live/event_live/quiz_component.ex
 #, elixir-autogen, elixir-format
 msgid "Show results"
-msgstr "Afficher les résultats"
+msgstr "Voir la correction"
 
 #: lib/claper_web/live/event_live/manage_interaction_options_component.ex
 #, elixir-autogen, elixir-format
@@ -3101,7 +3101,7 @@ msgstr "Publier en tant que"
 #: lib/claper_web/live/event_live/show.html.heex
 #, elixir-autogen, elixir-format
 msgid "Reconnecting..."
-msgstr "Reconnexion..."
+msgstr "Connexion perdue, reconnexion en cours…"
 
 #: lib/claper_web/live/event_live/show.html.heex
 #, elixir-autogen, elixir-format
@@ -3182,7 +3182,7 @@ msgstr "Pouce levé"
 #: lib/claper_web/live/event_live/poll_component.ex
 #, elixir-autogen, elixir-format
 msgid "Voted"
-msgstr "Voté"
+msgstr "Vote enregistré"
 
 #: lib/claper_web/live/event_live/form_component.ex
 #: lib/claper_web/live/event_live/word_cloud_component.ex
@@ -3576,7 +3576,7 @@ msgstr "Créer un nuage de mots"
 #: lib/claper_web/live/event_live/word_cloud_component.ex
 #, elixir-autogen, elixir-format
 msgid "Current word cloud"
-msgstr "Nuage de mots actuel"
+msgstr "Nuage de mots"
 
 #: lib/claper_web/live/event_live/manage.html.heex
 #, elixir-autogen, elixir-format
@@ -4183,3 +4183,18 @@ msgstr "Gardez cette page ouverte, il n'y a rien à faire pour l'instant."
 #, elixir-autogen, elixir-format
 msgid "Send a message"
 msgstr "Envoyer un message"
+
+#: lib/claper_web/live/event_live/poll_component.ex
+#, elixir-autogen, elixir-format
+msgid "The results will appear on the presenter's screen."
+msgstr "Les résultats s'afficheront à l'écran."
+
+#: lib/claper_web/live/event_live/quiz_component.ex
+#, elixir-autogen, elixir-format
+msgid "Correct answer"
+msgstr "Bonne réponse"
+
+#: lib/claper_web/live/event_live/quiz_component.ex
+#, elixir-autogen, elixir-format
+msgid "Your answer"
+msgstr "Votre réponse"

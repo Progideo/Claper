@@ -550,3 +550,353 @@
 .animate__slow_slow {
   --animate-duration: 5s;
 }
+
+/*
+ NeoPro look of the attendee page while an activity is on screen. The
+ components keep their utility classes: these rules restyle them through the
+ np-* hooks, only inside #attendee-room.np-room.
+ */
+@font-face {
+  font-family: Manrope;
+  src: url("/fonts/Manrope/Manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.phx-disconnected #attendee-room {
+  padding-top: 36px;
+}
+
+#attendee-room #connection-status {
+  inset: 0 0 auto 0;
+  height: 36px;
+  border-radius: 0;
+  background: #fdc500;
+  color: #0b2545;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+#attendee-room.np-room {
+  --np-navy: #0b2545;
+  --np-yellow: #fdc500;
+  background: var(--np-navy);
+}
+
+#attendee-room.np-room,
+#attendee-room.np-room .font-display {
+  font-family: Manrope, Arial, sans-serif;
+}
+
+#attendee-room.np-room .np-off,
+#attendee-room.np-room .np-mark > span {
+  display: none;
+}
+
+#attendee-room.np-room #room-topbar {
+  background: var(--np-navy);
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+#attendee-room.np-room #room-topbar > div:last-child > button:first-child {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+#attendee-room.np-room .np-logo {
+  height: 26px;
+  width: auto;
+}
+
+#attendee-room.np-room .np-session {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.7);
+}
+
+#attendee-room.np-room #focus-slot {
+  background: var(--np-navy);
+  border: 0;
+}
+
+#attendee-room.np-room .np-wrap {
+  padding: 6px 18px 0;
+}
+
+#attendee-room.np-room .np-fill {
+  min-height: 100%;
+}
+
+#attendee-room.np-room .np-fill,
+#attendee-room.np-room .np-fill > div,
+#attendee-room.np-room .np-fill .np-card,
+#attendee-room.np-room .np-fill .np-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+#attendee-room.np-room .np-card {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+#attendee-room.np-room .np-card::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  flex: none;
+  margin: 6px 0 12px;
+  border-radius: 2px;
+  background: var(--np-yellow);
+}
+
+#attendee-room.np-room .np-kicker {
+  color: var(--np-yellow);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#attendee-room.np-room .np-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+#attendee-room.np-room .np-hint {
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+#attendee-room.np-room .np-opt {
+  min-height: 48px;
+  width: 100%;
+  gap: 10px;
+  padding: 9px 14px;
+  border: 1.5px solid rgb(255 255 255 / 0.22);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  opacity: 1;
+}
+
+#attendee-room.np-room .np-opt > div:not(.np-bar) {
+  flex: 1 1 auto;
+}
+
+#attendee-room.np-room .np-mark {
+  width: 20px;
+  height: 20px;
+  border-color: rgb(255 255 255 / 0.55);
+}
+
+#attendee-room.np-room .np-opt-on {
+  border-color: var(--np-yellow);
+  background: rgb(253 197 0 / 0.12);
+}
+
+#attendee-room.np-room .np-opt-on .np-mark,
+#attendee-room.np-room .np-opt-ok .np-mark,
+#attendee-room.np-room .np-opt-ko .np-mark {
+  border-color: var(--np-yellow);
+  background: var(--np-yellow);
+  color: var(--np-navy);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+#attendee-room.np-room .np-opt-on .np-mark::after,
+#attendee-room.np-room .np-opt-ok .np-mark::after {
+  content: "\2713";
+}
+
+#attendee-room.np-room .np-opt-ko .np-mark::after {
+  content: "\2715";
+}
+
+#attendee-room.np-room .np-opt-dim {
+  opacity: 0.55;
+}
+
+#attendee-room.np-room .np-bar {
+  border-radius: 0;
+  background: rgb(255 255 255 / 0.12);
+}
+
+#attendee-room.np-room .np-opt-on .np-bar {
+  background: rgb(253 197 0 / 0.28);
+}
+
+#attendee-room.np-room .np-pct {
+  font-size: 13px;
+  white-space: nowrap;
+  color: #fff;
+}
+
+#attendee-room.np-room .np-opt-ok {
+  border-color: #4ade80;
+  background: rgb(74 222 128 / 0.12);
+}
+
+#attendee-room.np-room .np-opt-ok .np-mark {
+  border-color: #4ade80;
+  background: #4ade80;
+  color: #06281a;
+}
+
+#attendee-room.np-room .np-opt-ko {
+  border-color: #ff8a80;
+  background: rgb(255 138 128 / 0.1);
+}
+
+#attendee-room.np-room .np-opt-ko .np-mark {
+  border-color: #ff8a80;
+  background: #ff8a80;
+  color: #3b0a06;
+}
+
+#attendee-room.np-room .np-tag {
+  display: inline-block;
+  flex: none;
+  border-radius: 99px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#attendee-room.np-room .np-opt-ok .np-tag {
+  background: #4ade80;
+  color: #06281a;
+}
+
+#attendee-room.np-room .np-opt-ko .np-tag {
+  background: #ff8a80;
+  color: #3b0a06;
+}
+
+#attendee-room.np-room .np-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-top: auto;
+  padding: 10px 0 max(16px, env(safe-area-inset-bottom));
+  background: var(--np-navy);
+}
+
+#attendee-room.np-room .np-card button.btn-gradient,
+#attendee-room.np-room .np-card a.btn-gradient,
+#attendee-room.np-room .np-btn-off,
+#attendee-room.np-room .np-btn-ghost {
+  min-height: 50px;
+  margin-top: 0;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#attendee-room.np-room .np-card .btn-gradient {
+  background: var(--np-yellow);
+  color: var(--np-navy);
+}
+
+#attendee-room.np-room .np-btn-off {
+  background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.55);
+}
+
+#attendee-room.np-room .np-btn-ghost {
+  border: 1.5px solid rgb(255 255 255 / 0.36);
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+#attendee-room.np-room .np-card form .btn-gradient,
+#attendee-room.np-room .np-score .btn-gradient {
+  margin-top: 12px;
+}
+
+#attendee-room.np-room .np-done {
+  margin-top: 4px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  padding: 12px 14px;
+}
+
+#attendee-room.np-room .np-card button[data-submitted] {
+  margin: 0;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  background: none;
+  padding: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#attendee-room.np-room .np-card button[data-submitted] svg {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--np-yellow);
+  padding: 4px;
+  color: var(--np-navy);
+  stroke-width: 3;
+}
+
+#attendee-room.np-room .np-done-hint {
+  display: block;
+  margin: 4px 0 0 34px;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+#attendee-room.np-room .np-card input {
+  min-height: 48px;
+  border: 1.5px solid rgb(255 255 255 / 0.36);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
+  font-size: 15px;
+}
+
+#attendee-room.np-room .np-card label {
+  color: rgb(255 255 255 / 0.85);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#attendee-room.np-room .np-chip {
+  background: rgb(255 255 255 / 0.12);
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #fff;
+}
+
+#attendee-room.np-room .np-score p:nth-child(2) {
+  font-size: 64px;
+  font-weight: 800;
+}
+
+/* Once the vote is sent, the invitation to choose would be misleading. */
+#attendee-room.np-room .np-hint-done {
+  height: 0;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
